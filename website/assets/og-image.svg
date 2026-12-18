@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#081016"/>
+<path d="M650 545h160l90-90v-75h60l64-64v-88l174-174M730 578h130l80-80v-70h60l70-70v-95l130-130M961 0v98l-84 84v97l-97 97" stroke="#257369" stroke-width="4" fill="none"/>
+<g fill="#ffc260"><circle cx="650" cy="545" r="9"/><circle cx="730" cy="578" r="9"/><circle cx="780" cy="376" r="9"/></g>
+<g font-family="sans-serif" font-weight="bold" fill="#f5fafc"><text x="80" y="110" font-size="42">CircuitPilot</text><text font-size="90" x="80" y="255">The Arduino IDE<tspan x="80" dy="100">copilot that</tspan><tspan x="80" dy="100" fill="#42efd3">shows its work.</tspan></text></g><text x="80" y="565" fill="#bdd1d6" font-family="monospace" font-size="26">Independent extension · 0.1.0-alpha.1 preview</text></svg>

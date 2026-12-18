@@ -87,3 +87,13 @@ PASS for packaged Arduino IDE 2.3.11 checks in artifacts/debug/gui2.log and brok
 PASS for local DHT inventory timing. Compared seven consecutive runs of the previous two-list check with seven runs of resolveDht using the same isolated profile, verified Arduino CLI and both approved library versions already installed. Median elapsed time after constructing the CLI was 401 ms before and 205 ms after. The separate constructor column includes executable hashing. See artifacts/latency/{before,after}.log. These measurements cover library checks only. Live provider latency NOT_RUN.
 
 Typecheck, lint, tests (121 passed, two optional local model tests skipped), build, packaging and inspection passed. The targeted patch regression covers multiline CRLF edits and single-build completion. Dependency regressions cover both preinstalled libraries, verification after installation, missing entries and declines.
+
+## Public preview verification
+
+The [public download](https://circuitpilot.vercel.app/#download) is the 158,001-byte `0.1.0-alpha.1` archive with SHA-256 `6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b`. Earlier archives use the same version label.
+
+- **PASS** for the package gate with real CLI, ESP32 and simulation enabled. 121 tests passed and two legacy Ollama cases were skipped. Typecheck, lint, build, packaging and inspection passed. See `artifacts/latency/gate.log` and `summary.log`.
+- **PASS** for packaged Build and Debug on unchanged Uno Blink in Arduino IDE 2.3.11 on Ubuntu under Xvfb. See `artifacts/latency/gui.log`. The narrow light and dark layout checks and declined consent checks are recorded in the earlier panel and Debug sections.
+- **PASS** for the local DHT library measurement above. The 20 scripted benchmark cases measure fixture behavior only.
+- **NOT_RUN** for live Command Code requests, provider latency, live 401/429, physical board, upload, serial, ESP32 GUI, Windows, macOS and hosted CI. Live Command Code end-to-end evidence applies to the 147,175-byte build only.
+- **BLOCKED** for formal release pending license, publisher, repository and wider acceptance decisions.

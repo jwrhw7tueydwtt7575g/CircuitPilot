@@ -2,9 +2,11 @@
 
 ## 0.1.0-alpha.1 · evaluation preview
 
-The [downloadable archive](https://circuitpilot.vercel.app/#download) is the maintenance build with single-file validation. The later panel and Debug changes below belong to the development workspace. See [release notes](docs/RELEASE.md) for the two archive digests.
+The [downloadable archive](https://circuitpilot.vercel.app/#download) is the 158,001-byte preview with SHA-256 `6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b`. Earlier builds share this version label. See the [release notes](docs/RELEASE.md).
 
-### Development workspace
+### Public preview
+
+Local DHT library checks fell from 401 ms to 205 ms median over seven runs per build. Model latency remains unmeasured. Exact patches support CRLF, and the panel avoids streaming cumulative compiler JSON.
 
 Debug compiles before requesting help. Agent stops on repeated proposals, reports completion and optionally checks ports once with permission.
 

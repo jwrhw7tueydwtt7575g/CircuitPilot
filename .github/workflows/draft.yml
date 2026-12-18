@@ -1,0 +1,22 @@
+name: Prepare release draft files
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.21.0
+      - run: npm ci && npm run verify && node scripts/inspect.mjs
+      - run: cd artifacts && sha256sum circuitpilot.vsix > circuitpilot.vsix.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unpublished-preview
+          path: |
+            artifacts/circuitpilot.vsix
+            artifacts/circuitpilot.vsix.sha256
+            docs/RELEASE.md

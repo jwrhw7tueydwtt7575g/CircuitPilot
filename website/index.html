@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090e14" />
+    <title>CircuitPilot — Debug and build Arduino sketches</title>
+    <meta
+      name="description"
+      content="Debug locally first, review proposed edits and check simulated UART timing beside your sketch. Independent Arduino IDE extension for local evaluation on Ubuntu."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="CircuitPilot — The Arduino IDE copilot that shows its work."
+    />
+    <meta
+      property="og:description"
+      content="Compile first, inspect errors and approve each edit in the new four-view panel."
+    />
+    <meta property="og:image" content="assets/og-image.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CircuitPilot for Arduino IDE" />
+    <meta
+      name="twitter:description"
+      content="Review a diff, compile with real tools and check simulated UART output."
+    />
+    <meta name="twitter:image" content="assets/og-image.svg" />
+    <link rel="icon" href="assets/favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+    <svg class="symbols" aria-hidden="true">
+      <symbol id="download-icon" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24">
+        <path d="m5 12 5 5L20 6" />
+      </symbol>
+      <symbol id="shield" viewBox="0 0 24 24">
+        <path d="m12 2 9 4v5q0 7-9 11-9-4-9-11V6zM8 12l3 3 5-6" />
+      </symbol>
+      <symbol id="chip" viewBox="0 0 24 24">
+        <path
+          d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"
+        />
+      </symbol>
+      <symbol id="talk" viewBox="0 0 24 24">
+        <path d="M3 4h18v13H9l-6 5zM7 9h10m-10 4h6" />
+      </symbol>
+      <symbol id="branch" viewBox="0 0 24 24">
+        <circle cx="6" cy="5" r="3" />
+        <circle cx="18" cy="6" r="3" />
+        <circle cx="6" cy="19" r="3" />
+        <path d="M6 8v8m0 0c0-6 12 0 12-7" />
+      </symbol>
+      <symbol id="clock" viewBox="0 0 24 24">
+        <path d="M3 4v6h6M3 10a9 9 0 1 1 1 7m8-10v6l4 2" />
+      </symbol>
+      <symbol id="lock" viewBox="0 0 24 24">
+        <rect x="4" y="10" width="16" height="11" rx="2" />
+        <path d="M7 10V7a5 5 0 1 1 10 0v3m-5 4v3" />
+      </symbol>
+      <symbol id="terminal" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="2" />
+        <path d="m6 9 3 3-3 3m6 0h5" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#main"
+          ><img
+            width="38"
+            height="38"
+            src="assets/logo.svg"
+            alt=""
+          />CircuitPilot</a
+        >
+        <nav id="links" aria-label="Main">
+          <a href="#whats-new">What’s new</a>
+          <a href="#modes">Modes</a>
+          <a href="#tour">Tour</a>
+          <a href="#how-it-works">Video</a>
+          <a href="#install">Install</a>
+          <a href="#security">Privacy</a>
+          <a href="#status">Status</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <button hidden id="theme" aria-label="Light theme" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"
+            />
+          </svg>
+        </button>
+        <a class="btn small" href="#download"
+          ><svg aria-hidden="true"><use href="#download-icon" /></svg>
+          Download</a
+        >
+        <button
+          hidden
+          id="menu"
+          aria-label="Navigation menu"
+          aria-controls="links"
+          aria-expanded="false"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main id="main">
+      <div class="intro">
+        <div class="wrap hero">
+          <div class="pitch">
+            <a href="#whats-new" class="eyebrow"
+              ><i></i>New in this preview <span>Debug</span> ↗</a
+            >
+            <h1>
+              The Arduino IDE<br />copilot that<br /><em>shows its work.</em>
+            </h1>
+            <p>
+              Debug your sketch with a local compile first. See the exact
+              change, approve each edit and check the result without leaving
+              Arduino IDE.
+            </p>
+            <div class="actions">
+              <a
+                class="btn"
+                download
+                href="downloads/circuitpilot-0.1.0-alpha.1.vsix"
+                ><svg aria-hidden="true"><use href="#download-icon" /></svg
+                >Download VSIX</a
+              >
+              <a class="btn outline" href="#how-it-works"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 4v16l13-8z" /></svg
+                >Watch walkthrough</a
+              >
+            </div>
+            <a class="filemeta" href="#download"
+              >0.1.0-alpha.1 <span>·</span> 158,001 bytes <span>·</span> SHA-256
+              6c87…dbf3b</a
+            >
+          </div>
+          <div
+            class="visual"
+            role="img"
+            aria-label="Illustration of Blink beside the Assistant, Build, Hardware and History views. Debug finished a local Uno build without a model request. The optional port check is off."
+          >
+            <svg class="signal" viewBox="0 0 1000 760" aria-hidden="true">
+              <path
+                d="M211 259V151l40-40h120l40-35h105l80-80M790 180l80-80h140M216 558h-70l-72 72H0M510 550v65h-90l-55 55h-94l-53 53H0"
+              />
+            </svg>
+            <div class="ide">
+              <div class="titlebar">
+                <span class="dots"></span>Blink.ino — Arduino IDE<svg>
+                  <use href="#terminal" />
+                </svg>
+              </div>
+              <div class="workspace">
+                <div class="source">
+                  <div class="editor">
+                    <span class="file">Blink.ino　 ×</span>
+                    <pre><span><i class="kw">void</i> <i class="fn">setup</i>() {</span><span>  pinMode(<i class="val">LED_BUILTIN</i>, <i class="val">OUTPUT</i>);</span><span>  Serial.begin(<i class="val">9600</i>);</span><span>}</span><span><i class="kw">void</i> <i class="fn">loop</i>() {</span><span>  digitalWrite(<i class="val">LED_BUILTIN</i>, <i class="val">HIGH</i>);</span><span>  Serial.println(<i class="str">"PULSE"</i>);</span><span>  delay(<i class="val">500</i>);</span><span>  digitalWrite(<i class="val">LED_BUILTIN</i>, <i class="val">LOW</i>);</span><span>  delay(<i class="val">500</i>);</span><span>}</span></pre>
+                  </div>
+                  <div class="scope">
+                    <div>
+                      <span>UART · PULSE</span><strong>1,000 ms</strong>
+                    </div>
+                    <svg viewBox="0 0 300 65" aria-hidden="true">
+                      <path
+                        class="baseline"
+                        d="M0 32H300M30 0V65M150 0V65M270 0V65"
+                      />
+                      <path
+                        class="trace"
+                        d="M0 56H30V12H44V56H150V12H164V56H270V12H284V56H300"
+                      />
+                      <path
+                        class="sweep"
+                        d="M0 56H30V12H44V56H150V12H164V56H270V12H284V56H300"
+                      />
+                      <circle cx="150" cy="12" r="3.5" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="pilot">
+                  <div class="paneltop">
+                    <img
+                      src="assets/logo.svg"
+                      alt=""
+                      width="24"
+                      height="24"
+                    />CircuitPilot <small>● Idle</small>
+                  </div>
+                  <div class="context">
+                    <svg><use href="#chip" /></svg> Arduino Uno
+                    <span>·</span> No port
+                  </div>
+                  <div class="views">
+                    <b>Assistant</b><span>Build</span><span>Hardware</span
+                    ><span>History</span>
+                  </div>
+                  <div class="composer">
+                    <div>Ask about your sketch or describe a change…</div>
+                    <div class="modebar">
+                      <span>✧ DeepSeek V4 Flash</span><b>Ask</b><b>Debug</b
+                      ><b>Agent</b>
+                    </div>
+                  </div>
+                  <div class="portoption">
+                    Check ports on the next Agent or Debug run
+                  </div>
+                  <div class="result">
+                    <svg><use href="#check" /></svg>
+                    <div>
+                      <strong>Debug · Finished</strong><br />Build passed. No
+                      device was flashed.
+                    </div>
+                  </div>
+                  <div class="tech">▸　Technical details</div>
+                  <div class="setup">
+                    <strong>Setup</strong> <span>2 of 3 configured</span>
+                    <div class="key">Command Code <b>Set API key</b></div>
+                    <div>Target board <span>Arduino Uno</span></div>
+                    <div>Arduino CLI <span>Selected</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="caption">Illustrative interface · Blink on Uno</div>
+          </div>
+        </div>
+        <div class="wrap trusts">
+          <span
+            ><svg><use href="#chip" /></svg>Arduino IDE 2.3.11 · Ubuntu</span
+          >
+          <span
+            ><svg><use href="#terminal" /></svg>Local Arduino CLI builds</span
+          >
+          <span
+            ><svg><use href="#shield" /></svg>Every edit needs approval</span
+          >
+          <span
+            ><svg><use href="#lock" /></svg>No flashing or telemetry</span
+          >
+        </div>
+      </div>
+      <section id="whats-new" class="wrap">
+        <div class="label" id="features">01 / Release highlights</div>
+        <h2>What’s new in this <em>preview.</em></h2>
+        <div class="cards">
+          <article class="wide">
+            <div class="mini tabs-mini" aria-hidden="true">
+              <span
+                ><svg><use href="#talk" /></svg>Assistant</span
+              ><span
+                ><svg><use href="#terminal" /></svg>Build</span
+              ><span
+                ><svg><use href="#chip" /></svg>Hardware</span
+              ><span
+                ><svg><use href="#clock" /></svg>History</span
+              >
+            </div>
+            <h3>Four views beside your sketch</h3>
+            <p>
+              Check your session key, target and CLI at a glance. Setup notices
+              take you straight to Set API key or Choose CLI. Read results
+              inline, then expand Technical details when you need the full
+              report.
+            </p>
+            <a href="#tour">Explore the panel →</a>
+          </article>
+          <article class="wide">
+            <div class="mini pipeline" aria-hidden="true">
+              <span>Blink.ino</span><i></i><span>Arduino CLI</span><i></i
+              ><span>✓ Passed</span>
+            </div>
+            <h3>Debug starts on your machine</h3>
+            <p>
+              Compile the saved sketch first. A clean build ends there, with
+              zero model requests. If a compiler error needs a fix, decide
+              whether to share it with Command Code.
+            </p>
+            <a href="#example-1">See Debug in action →</a>
+          </article>
+          <article>
+            <svg><use href="#lock" /></svg>
+            <h3>One scan, one run</h3>
+            <p>
+              Opt in to check ports on the next Agent or Debug run. Addresses
+              and device names stay local. Sharing even a summary takes separate
+              approval.
+            </p>
+            <a href="#example-3">Preview a port check →</a>
+          </article>
+          <article>
+            <div class="metric">401 <span>→</span> 205 ms</div>
+            <h3>Faster library checks</h3>
+            <p>
+              Median time for the local DHT check over seven runs per version.
+              One inventory request now covers both libraries, with a refresh
+              after each install.
+            </p>
+            <small>Library checks only · no model timing</small
+            ><a href="#status">Read the evidence →</a>
+          </article>
+          <article>
+            <svg><use href="#terminal" /></svg>
+            <h3>A build you can trace</h3>
+            <p>
+              Before Agent or Debug reports success, CircuitPilot checks the
+              build status, exit code, source hash, board target and generated
+              binaries. Repeated proposals stop.
+            </p>
+            <a href="#example-4">Inspect a build →</a>
+          </article>
+        </div>
+      </section>
+      <section id="modes" class="band">
+        <div class="wrap">
+          <div class="label">02 / Assistant</div>
+          <h2>Ask vs Debug vs Agent</h2>
+          <div class="modes">
+            <article>
+              <div class="mode-icon">
+                <svg><use href="#talk" /></svg> Ask
+              </div>
+              <h3>Understand the sketch</h3>
+              <p>“Why does PULSE print once a second?”</p>
+              <div class="flow">Question → Consent → Answer</div>
+              Get a concise, read-only answer. Ask for more detail when you need
+              it. No target board or CLI required.
+            </article>
+            <article>
+              <div class="mode-icon">
+                <svg><use href="#terminal" /></svg> Debug
+              </div>
+              <h3>Fix a compiler error</h3>
+              <p>
+                Start with a saved single-file sketch, target board and trusted
+                CLI.
+              </p>
+              <div class="flow">Compile → Inspect → Repair</div>
+              A clean compile never calls the model. For repairable errors,
+              approve sharing for up to five calls. Review each fix before
+              saving.
+            </article>
+            <article>
+              <div class="mode-icon">
+                <svg><use href="#branch" /></svg> Agent
+              </div>
+              <h3>Make a deliberate change</h3>
+              <p>“Halve both delays. Keep the serial output.”</p>
+              <div class="flow">Task → Plan → Diff → Build</div>
+              Start with a saved single-file sketch, target board and trusted
+              CLI. Review the exact patch and approve each edit before Agent
+              saves and compiles. Up to six model calls including repairs.
+            </article>
+          </div>
+          <p class="footnote">
+            Debug and Agent stop on repeated sketch cycles and pause for missing
+            headers or cores. No mode uploads firmware, flashes hardware or
+            opens a serial monitor.
+          </p>
+        </div>
+      </section>
+      <section id="tour" class="wrap">
+        <div class="label">03 / Interactive tour</div>
+        <h2>Try a change on <em>Blink.</em></h2>
+        <p>
+          Illustrative interface based on the tested extension; not a live demo.
+        </p>
+        <div class="tourbox">
+          <div id="tabs" hidden aria-label="Tour steps"></div>
+          <div class="panes">
+            <div class="examples">
+              <div class="views">
+                <b>Assistant</b><span>Build</span><span>Hardware</span
+                ><span>History</span>
+              </div>
+              <article id="example-0">
+                <h3>Ask</h3>
+                <small>Command Code · DeepSeek V4 Flash</small>
+                <p>How often does Blink print PULSE?</p>
+                <blockquote>
+                  Two 500 ms delays add up to about a second between messages.
+                </blockquote>
+                <details>
+                  <summary>Setup</summary>
+                  <p>
+                    Command Code key · Target board · Arduino CLI. Ask only
+                    needs the key and your consent to share the question and
+                    filtered file.
+                  </p>
+                </details>
+              </article>
+              <article id="example-1">
+                <h3>Debug</h3>
+                <small>Local compile first · Arduino Uno</small>
+                <p>Debug · Finished. Build passed. No device was flashed.</p>
+                <blockquote>Clean compile → 0 model requests</blockquote>
+                <details>
+                  <summary>What if a semicolon is missing?</summary>
+                  <p>
+                    Review the error at line 9. Decline the repair request to
+                    keep the sketch unchanged. If the model returns the original
+                    sketch unchanged, Debug stops with “No change proposed for
+                    the compiler error.”
+                  </p>
+                </details>
+              </article>
+              <article id="example-2">
+                <h3>Agent</h3>
+                <small>Plan · Shorten both delays at lines 8 and 10</small>
+                <div class="diff">
+                  <s>− delay(500);</s><ins>+ delay(250);</ins>
+                  <span>digitalWrite(LED_BUILTIN, LOW);</span>
+                  <s>− delay(500);</s><ins>+ delay(250);</ins>
+                </div>
+                <p>
+                  Apply and save this change to Blink.ino then compile?
+                  arduino:avr:uno
+                </p>
+                <b>Apply and build</b>
+                <details>
+                  <summary>What stops a loop?</summary>
+                  <p>Repeated sketch. Stopped before applying it again.</p>
+                </details>
+              </article>
+              <article id="example-3">
+                <h3>Ports</h3>
+                <small>Check ports on the next Agent or Debug run</small>
+                <p>
+                  Allow one local Arduino CLI port scan? Addresses and device
+                  names stay local. Sharing the count and board match requires
+                  separate approval.
+                </p>
+                <b>Scan once</b>
+                <details>
+                  <summary>Preview the shareable summary</summary>
+                  <p>
+                    1 port detected. Selected board is a candidate on the
+                    selected port.
+                  </p>
+                  <p>
+                    Declining the scan resets the checkbox. Run again without it
+                    to compile without a connected board.
+                  </p>
+                </details>
+              </article>
+              <article id="example-4" data-view="1">
+                <h3>Build</h3>
+                <small>Arduino Uno · arduino:avr@1.8.6</small>
+                <p>
+                  Compile the original saved Blink sketch with Arduino CLI
+                  1.6.0.
+                </p>
+                <blockquote>BUILD_PASSED · Hardware NOT_RUN</blockquote>
+                <details>
+                  <summary>Technical details</summary>
+                  <p>Exit code 0 · arduino:avr:uno · Blink.ino.hex</p>
+                  <p>
+                    The report includes the source and binary hashes. Each
+                    profile retains up to five managed successful builds.
+                  </p>
+                </details>
+              </article>
+              <article id="example-5" data-view="1">
+                <h3>Simulate</h3>
+                <small>uno-cycles · 16 MHz · original Blink</small>
+                <p>CPU cycles at each simulated UART message</p>
+                <pre>
+  111691   PULSE
+16112976   PULSE
+32114303   PULSE</pre>
+                <svg class="wave" viewBox="0 0 300 32" aria-hidden="true">
+                  <path d="M0 27h20V5h20v22h90V5h20v22h90V5h20v22h40" /></svg
+                ><b>PASS</b> · 1000 ± 25 ms
+              </article>
+              <article id="example-6" data-view="2">
+                <h3>Guardrails</h3>
+                <small>Preflight · BLOCKED</small>
+                <p>
+                  Unsupported multi-file sketch. Additional build input:
+                  Other.pde.
+                </p>
+                <blockquote>
+                  Uno R3 · D13 is already used by LED_BUILTIN. Check the DHT11
+                  pin assignment.
+                </blockquote>
+                Static checks cannot verify physical wiring.
+              </article>
+            </div>
+            <div class="editor" id="blink-sketch" tabindex="-1">
+              <div class="sketch-bar"><span class="file">Blink.ino</span></div>
+              <pre><span><i class="kw">void</i> <i class="fn">setup</i>() {</span><span>  pinMode(<i class="val">LED_BUILTIN</i>, <i class="val">OUTPUT</i>);</span><span>  Serial.begin(<i class="val">9600</i>);</span><span>}</span><span><i class="kw">void</i> <i class="fn">loop</i>() {</span><span>  digitalWrite(<i class="val">LED_BUILTIN</i>, <i class="val">HIGH</i>);</span><span>  Serial.println(<i class="str">"PULSE"</i>);</span><span>  delay(<i class="val">500</i>);</span><span>  digitalWrite(<i class="val">LED_BUILTIN</i>, <i class="val">LOW</i>);</span><span>  delay(<i class="val">500</i>);</span><span>}</span></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="wrap" id="how-it-works">
+        <div class="label">04 / Walkthrough</div>
+        <h2>From a compiler error to a <em>clean build.</em></h2>
+        <p>
+          Follow one missing semicolon through Debug. The silent animation
+          illustrates the workflow with a sample repair.
+        </p>
+        <figure class="walkthrough">
+          <figcaption id="video-title">
+            Blink walkthrough <span>30 seconds · Silent illustration</span>
+          </figcaption>
+          <video
+            id="blink-video"
+            controls
+            playsinline
+            preload="none"
+            width="1280"
+            height="720"
+            aria-labelledby="video-title"
+            poster="assets/blink.jpg"
+            src="assets/blink.webm"
+          >
+            <a href="assets/blink.webm">Watch the Blink walkthrough</a>
+          </video>
+          <details>
+            <summary>Video transcript</summary>
+            <p>
+              <b>00:00 · Setup</b> Open Blink.ino in a disposable sketch folder.
+              In Assistant, check the Command Code key, Arduino Uno target and
+              trusted CLI. No USB connection is needed.
+            </p>
+            <p>
+              <b>00:06 · Debug</b> The saved sketch has a missing semicolon
+              after delay(500). Debug compiles locally first and shows the
+              compiler error at line 9.
+            </p>
+            <p>
+              <b>00:12 · Consent</b> Decide whether to send the board target,
+              filtered sketch and compiler errors to Command Code for up to five
+              calls. Decline to pause with the file untouched.
+            </p>
+            <p>
+              <b>00:18 · Review</b> The example diff adds the missing semicolon.
+              Choose Apply and build to authorize this edit, save it and compile
+              again.
+            </p>
+            <p>
+              <b>00:24 · Result</b> The corrected sketch builds. The report
+              lists the target and firmware. No device was flashed. Running
+              Debug on the clean file needs no model request.
+            </p>
+          </details>
+        </figure>
+        <div class="workflow">
+          <div>
+            <h3>01　Start in Assistant</h3>
+            <p>
+              Check setup. Ask for an explanation, run Debug on saved code or
+              give Agent a task. The one-run port check is optional.
+            </p>
+          </div>
+          <div>
+            <h3>02　Verify in Build</h3>
+            <p>
+              Use Dependencies for missing headers. Build the saved file, then
+              try Simulate. Both 500 ms and 250 ms delays compile, but only the
+              original pair meets the one-second timing requirement.
+            </p>
+          </div>
+          <div>
+            <h3>03　Review the evidence</h3>
+            <p>
+              Check pin assignments in Hardware. Open History for the last 100
+              events and export a sanitized summary. Recheck only rebuilds a
+              matching interrupted sketch.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="wrap split guide" id="install">
+        <div>
+          <div class="label">05 / Linux setup</div>
+          <h2>Install the<br /><em>preview.</em></h2>
+          <p>
+            Use a disposable Ubuntu profile with Arduino IDE 2.3.11, a trusted
+            arduino-cli 1.6.0 and a Command Code key for model tasks. Simulation
+            requires a separate simavr or uno-cycles executable.
+          </p>
+          <a class="textlink" href="#download">Get the verified archive ↓</a>
+        </div>
+        <ol>
+          <li>
+            <h3>Verify the download</h3>
+            Check for 158,001 bytes. Run this in the download directory and look
+            for OK. Stop if the digest differs.<!-- prettier-ignore -->
+            <div class="copy"><code>echo "6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b  circuitpilot-0.1.0-alpha.1.vsix" | sha256sum -c -</code></div>
+          </li>
+          <li>
+            <h3>Copy the plugin with the IDE closed</h3>
+            Confirm the plugin directory in the IDE startup log. For updates,
+            first move both paths in step 7 aside.
+            <!-- prettier-ignore -->
+            <div class="copy"><code>mkdir -p ~/.arduinoIDE/plugins &amp;&amp; cp -i circuitpilot-0.1.0-alpha.1.vsix ~/.arduinoIDE/plugins/circuitpilot.vsix</code></div>
+          </li>
+          <li>
+            <h3>Open a single-file Blink copy</h3>
+            Save <a href="#blink-sketch">the tour’s Blink sketch</a> as
+            <code>Blink/Blink.ino</code> in its own folder. This version prints
+            PULSE for the simulator. Leave out all other build inputs. Restart
+            the IDE. Press <kbd>Ctrl+Shift+P</kbd> and run
+            <b>CircuitPilot: Hello World</b>, then <b>CircuitPilot: Open</b>. If
+            either is missing, check the plugin loader logs.
+          </li>
+          <li>
+            <h3>Check setup in Assistant</h3>
+            The checklist tracks your Command Code key, target and Arduino CLI.
+            For model help, use <b>Set API key</b> in the native masked prompt.
+            Choose <b>Test connection</b>, review the destination, then confirm
+            Send. Look for OK. Provider charges may apply. You can skip the key
+            for local builds.
+          </li>
+          <li>
+            <h3>Set up the isolated toolchain</h3>
+            Choose CLI → verify the path and SHA-256 against a trusted copy →
+            Trust. Select Arduino Uno in the IDE, open Build and approve Install
+            for <code>arduino:avr@1.8.6</code>. The isolated CLI profile may
+            download indexes and tools. Scan lists local ports and is optional.
+            For DHT, install <code>Adafruit Unified Sensor@1.1.15</code> then
+            <code>DHT sensor library@1.4.6</code>.
+          </li>
+          <li>
+            <h3>Debug, build and simulate</h3>
+            With both 500 ms delays and
+            <code>Serial.println("PULSE")</code> once per loop at 9600 baud,
+            save and run Debug. Skip port discovery unless you want a one-run
+            check. A clean compile finishes locally. In Build, choose Simulate
+            and independently verify the simulator path and SHA-256. Use simavr
+            for three PULSE lines or uno-cycles for 1000 ± 25 ms. Leave external
+            components unselected.
+          </li>
+          <li>
+            <h3>Update, roll back or remove</h3>
+            Close the IDE. Move aside only
+            <code>~/.arduinoIDE/plugins/circuitpilot.vsix</code> and
+            <code>~/.arduinoIDE/deployedPlugins/circuitpilot</code>. Copy a
+            verified replacement or restore the earlier VSIX for rollback. Leave
+            both out to uninstall. Restart the IDE. Sketches and settings
+            remain.
+          </li>
+        </ol>
+      </section>
+      <section id="security" class="band">
+        <div class="wrap">
+          <div class="label">06 / Security &amp; privacy</div>
+          <h2>Two decisions. <em>You make both.</em></h2>
+          <div class="columns">
+            <div>
+              <h3>
+                <svg aria-hidden="true"><use href="#chip" /></svg> Allow a local
+                scan?
+              </h3>
+              <p>
+                Select “Check ports on the next Agent or Debug run” to get a
+                native prompt when you start the run. Choose <b>Scan once</b> to
+                list ports locally. Declining stops that run and resets the
+                checkbox. The extension keeps the full list, addresses and
+                device names on your machine.
+              </p>
+              <p>
+                Verify each CLI and simulator path and SHA-256 against a trusted
+                copy. Checks cover the selected file, not its dependencies.
+                Static Uno wiring checks can flag conflicts, but cannot prove
+                physical safety.
+              </p>
+            </div>
+            <div>
+              <h3>
+                <svg aria-hidden="true"><use href="#lock" /></svg> Share with
+                Command Code?
+              </h3>
+              <p>
+                The scan contributes only a count and board match, with separate
+                approval. Ask sends your question and filtered file. Debug and
+                Agent can send the board target, source and compiler errors,
+                including updated source after an edit. One approval covers up
+                to five repair calls for Debug or six calls for an Agent task.
+                Every edit needs its own approval.
+              </p>
+              <p>
+                Use the native masked prompt. <b>Forget key</b> or close the
+                panel to clear the session key. Redaction can miss literals.
+                Review your code first. No telemetry, model shell, upload,
+                flashing or serial monitor.
+              </p>
+            </div>
+          </div>
+          <div class="route">
+            <b>Command Code only</b> · deepseek/deepseek-v4-flash ·
+            non-streaming · fixed destination
+            <!-- prettier-ignore -->
+            <div class="copy"><code>https://api.commandcode.ai/provider/v1/chat/completions</code></div>
+          </div>
+        </div>
+      </section>
+      <section id="status" class="wrap">
+        <div class="label">07 / Verified status</div>
+        <h2>What passed, and where.</h2>
+        <p>
+          Public preview · Ubuntu 24.04.5 · 158,001 bytes · SHA-256
+          6c87ef0f…dbf3b
+        </p>
+        <p>
+          Earlier builds also used 0.1.0-alpha.1. Verify the byte count and full
+          checksum below before installing.
+        </p>
+        <table aria-label="Recorded verification results">
+          <thead>
+            <tr>
+              <th>Check</th>
+              <th>Status</th>
+              <th>Evidence and scope</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Automated gate</th>
+              <td><span class="badge PASS">PASS</span></td>
+              <td>
+                121 tests passed, 2 legacy Ollama cases skipped. Typecheck,
+                lint, build, packaging and archive inspection passed.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Scripted benchmark</th>
+              <td><span class="badge PASS">PASS</span></td>
+              <td>20/20 fixture cases with scripted responses.</td>
+            </tr>
+            <tr>
+              <th scope="row">CLI + simulation</th>
+              <td><span class="badge PASS">PASS</span></td>
+              <td>
+                Uno Blink, CLI 1.6.0, AVR 1.8.6, simavr and uno-cycles. Nano
+                ESP32 core 2.0.18-arduino.5 compile-only.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Arduino IDE 2.3.11</th>
+              <td><span class="badge PASS">PASS</span></td>
+              <td>
+                Ubuntu/Xvfb panel, Build and Debug on Blink. The saved sketch
+                stayed unchanged. An earlier panel test at 391 px found no
+                horizontal overflow in either theme.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">DHT library check</th>
+              <td><span class="badge PASS">PASS</span></td>
+              <td>
+                401 ms → 205 ms median. Seven runs per version with both
+                libraries installed in the same isolated Arduino CLI profile.
+                Library checks only.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Live Command Code</th>
+              <td><span class="badge NOT_RUN">NOT_RUN</span></td>
+              <td>
+                No live request, latency test or live 401/429 check on this
+                archive. Live end-to-end testing passed on an earlier
+                147,175-byte archive only.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Other environments</th>
+              <td><span class="badge NOT_RUN">NOT_RUN</span></td>
+              <td>
+                Physical board, upload and serial, ESP32 GUI, Windows, macOS and
+                hosted CI.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Preview release</th>
+              <td><span class="badge BLOCKED">BLOCKED</span></td>
+              <td>
+                PREVIEW/BLOCKED · Owner decisions on license, publisher and
+                repository, plus wider acceptance testing, remain pending.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="download" class="wrap">
+        <div class="box">
+          <div class="label">08 / Local evaluation</div>
+          <h2>Download CircuitPilot</h2>
+          <p>
+            0.1.0-alpha.1 · 158,001 bytes · Placeholder publisher
+            <code>local-preview</code><br />Arduino IDE 2.3.11 on Ubuntu ·
+            Arduino CLI 1.6.0
+          </p>
+          <a
+            class="btn"
+            href="downloads/circuitpilot-0.1.0-alpha.1.vsix"
+            download
+            ><svg aria-hidden="true"><use href="#download-icon" /></svg>
+            Download VSIX · 158 KB</a
+          >
+          <h3>SHA-256</h3>
+          <!-- prettier-ignore -->
+          <div class="copy"><code>6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b</code></div>
+          <h3>Verify checksum</h3>
+          <!-- prettier-ignore -->
+          <div class="copy"><code>echo "6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b  circuitpilot-0.1.0-alpha.1.vsix" | sha256sum -c -</code></div>
+          <p class="notice">
+            Preview build · license, publisher and repository decisions
+            pending<br />Independent project. Not affiliated with or endorsed by
+            Arduino.
+          </p>
+        </div>
+      </section>
+      <section class="wrap split" id="faq">
+        <div>
+          <div class="label">09 / FAQ</div>
+          <h2>Questions<br />before you start?</h2>
+        </div>
+        <div>
+          <details>
+            <summary>What changed from the earlier preview?</summary>
+            <p>
+              Four views replace the earlier panel layout. The preview adds
+              compiler-first Debug, optional one-run port checks, faster local
+              DHT checks and a verified build result. Compact patches match CRLF
+              line endings. The panel updates less often during builds and keeps
+              raw compiler JSON out of the running feed. Use the checksum to
+              distinguish builds.
+            </p>
+          </details>
+          <details>
+            <summary>What does Debug do?</summary>
+            <p>
+              Debug compiles your saved single-file sketch locally. If a
+              repairable compiler error appears, you can authorize a repair
+              request and review each proposed change. It does not inspect a
+              running device.
+            </p>
+          </details>
+          <details>
+            <summary>Does Debug call the model for clean builds?</summary>
+            <p>
+              No. A successful local compile ends the run without a model
+              request.
+            </p>
+          </details>
+          <details>
+            <summary>What does the port check share?</summary>
+            <p>
+              Scanning alone shares nothing. A separate approval can include the
+              count and board match in the model request. Device names and
+              addresses stay local.
+            </p>
+          </details>
+          <details>
+            <summary>Do I need a board connected to compile?</summary>
+            <p>
+              No. Select the target board in the IDE, trust the CLI and install
+              the core. A USB port is optional.
+            </p>
+          </details>
+          <details>
+            <summary>Is this an official Arduino product?</summary>
+            <p>
+              No. CircuitPilot is independent. Arduino has no affiliation with
+              this project and does not endorse it.
+            </p>
+          </details>
+          <details>
+            <summary>Which IDE and operating system were tested?</summary>
+            <p>
+              Arduino IDE 2.3.11 on Ubuntu 24.04.5 Linux. Windows and macOS
+              remain untested.
+            </p>
+          </details>
+          <details>
+            <summary>Do I need an API key? What does it cost?</summary>
+            <p>
+              Ask, Agent, approved Debug repairs and Test connection use your
+              own Command Code API key. It stays in memory for the panel
+              session. Provider charges may apply. Local compilation runs
+              through your trusted CLI.
+            </p>
+          </details>
+          <details>
+            <summary>Can I switch models?</summary>
+            <p>
+              No. The only model is deepseek/deepseek-v4-flash through Command
+              Code. There is no endpoint override or fallback.
+            </p>
+          </details>
+          <details>
+            <summary>Can it flash or monitor my board?</summary>
+            <p>
+              No. The preview has no upload, flash or serial monitor command.
+              Simulated UART runs externally.
+            </p>
+          </details>
+          <details>
+            <summary>Which boards does the preview cover?</summary>
+            <p>
+              Uno R3 A000066 has build, simulation and static wiring checks.
+              Nano ESP32 ABX00083 is compile-only with an externally provisioned
+              profile. Neither has physical verification.
+            </p>
+          </details>
+          <details>
+            <summary>Why did my multi-file sketch stop?</summary>
+            <p>
+              Preflight rejects extra .ino or .pde tabs, C/C++, assembly and
+              header files, src/, sketch.yaml and other build inputs. Use a
+              self-contained, saved main sketch. Keep the original project
+              intact.
+            </p>
+          </details>
+          <details>
+            <summary>What protects my sketch?</summary>
+            <p>
+              Local checks limit file access. Model actions require consent to
+              share filtered source. Secret detection can miss values, so use
+              reviewed, non-sensitive copies only. There is no telemetry.
+            </p>
+          </details>
+          <details>
+            <summary>How do I undo, update or uninstall?</summary>
+            <p>
+              Undo restores the most recent unchanged edit in memory. To switch
+              versions or uninstall, close the IDE and follow step 7 in the
+              <a href="#install">installation guide</a>.
+            </p>
+          </details>
+          <details>
+            <summary>Is CircuitPilot free or open source?</summary>
+            <p>
+              This is a local evaluation preview. The owner has yet to choose a
+              distribution license, publisher and repository. No distribution
+              rights or pricing are implied.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div>
+          <a class="brand" href="#main"
+            ><img
+              width="38"
+              height="38"
+              src="assets/logo.svg"
+              alt=""
+            />CircuitPilot</a
+          >
+          <nav aria-label="Footer">
+            <a href="#whats-new">What’s new</a>
+            <a href="#modes">Modes</a>
+            <a href="#tour">Tour</a>
+            <a href="#how-it-works">Video</a>
+            <a href="#install">Install</a>
+            <a href="#security">Privacy</a>
+            <a href="#status">Status</a>
+            <a href="#faq">FAQ</a>
+          </nav>
+        </div>
+        <p>
+          Preview build · license, publisher and repository decisions pending<br />Independent
+          project. Not affiliated with or endorsed by Arduino.
+        </p>
+        <small
+          >0.1.0-alpha.1 · SHA-256
+          6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b</small
+        >
+      </div>
+    </footer>
+  </body>
+</html>

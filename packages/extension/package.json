@@ -1,0 +1,29 @@
+{
+  "name": "circuitpilot",
+  "displayName": "CircuitPilot",
+  "publisher": "local-preview",
+  "private": true,
+  "version": "0.1.0-alpha.1",
+  "description": "Review, build and check Arduino sketches",
+  "engines": {
+    "vscode": "^1.88.0"
+  },
+  "icon": "icon.png",
+  "main": "./dist/main.js",
+  "activationEvents": [
+    "onCommand:circuitpilot.open",
+    "onCommand:circuitpilot.hello"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "circuitpilot.open",
+        "title": "CircuitPilot: Open"
+      },
+      {
+        "command": "circuitpilot.hello",
+        "title": "CircuitPilot: Hello World"
+      }
+    ]
+  }
+}

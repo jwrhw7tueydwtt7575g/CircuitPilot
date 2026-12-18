@@ -1,21 +1,19 @@
 # CircuitPilot package guide
 
-Paths in this guide refer to the full development workspace. This repository contains the public documentation and visuals.
-
 The extension owns the IDE session. The other six packages separate editor access, model requests, compiler execution and evidence. Start with [a Blink run](../README.md#try-blink) or follow the source below.
 
 ## Follow one edit
 
 | Stage | Source | What to check |
 | --- | --- | --- |
-| Open | `extension/main.ts` · `extension/ui.ts` | Command registration, webview lifetime, allowed messages and strict field limits. |
-| Read | `ide-adapters/host.ts` · `agent-core/context.ts` | Sketch root, selected document, editor version and board context. |
-| Preflight | `arduino-tools/preflight.ts` | Saved text must match disk. The folder name, main file and compilation inputs must agree. |
-| Ask | `extension/provider.ts` · `providers/commandcode.ts` | Native key handling, sharing consent, redaction, fixed model and destination. |
-| Propose | `agent-core/run.ts` · `extension/agent.ts` | Review the plan, proposed edit, approval boundary, repeated errors and repair limits. |
-| Compile | `arduino-tools/cli.ts` · `arduino-tools/build.ts` | Use a trusted executable and isolated profile. Bind diagnostics and firmware to the saved input. |
-| Check | `simulation/index.ts` · `validation/index.ts` | Treat simulated UART and static wiring as separate evidence. Neither establishes physical behavior. |
-| Recover | `extension/recovery.ts` · `arduino-tools/retention.ts` | Preserve bounded history, guard Recheck and limit managed successful builds. |
+| Open | [extension/main.ts](extension/main.ts) · [extension/ui.ts](extension/ui.ts) | Command registration, webview lifetime, allowed messages and strict field limits. |
+| Read | [ide-adapters/host.ts](ide-adapters/host.ts) · [agent-core/context.ts](agent-core/context.ts) | Sketch root, selected document, editor version and board context. |
+| Preflight | [arduino-tools/preflight.ts](arduino-tools/preflight.ts) | Saved text must match disk. The folder name, main file and compilation inputs must agree. |
+| Ask | [extension/provider.ts](extension/provider.ts) · [providers/commandcode.ts](providers/commandcode.ts) | Native key handling, sharing consent, redaction, fixed model and destination. |
+| Propose | [agent-core/run.ts](agent-core/run.ts) · [extension/agent.ts](extension/agent.ts) | Review the plan, proposed edit, approval boundary, repeated errors and repair limits. |
+| Compile | [arduino-tools/cli.ts](arduino-tools/cli.ts) · [build.ts](arduino-tools/build.ts) | Use a trusted executable and isolated profile. Bind diagnostics and firmware to the saved input. |
+| Check | [simulation/index.ts](simulation/index.ts) · [validation/index.ts](validation/index.ts) | Treat simulated UART and static wiring as separate evidence. Neither establishes physical behavior. |
+| Recover | [extension/recovery.ts](extension/recovery.ts) · [arduino-tools/retention.ts](arduino-tools/retention.ts) | Preserve bounded history, guard Recheck and limit managed successful builds. |
 
 ## Panel in the current source
 
@@ -43,9 +41,9 @@ The ordinary suite skips opt-in integrations when their tools or flags are missi
 
 ## Fixtures worth reading
 
-- `../fixtures/Blink/Blink.ino` emits a serial marker once per loop. Compare the count and interval checks.
-- `../fixtures/Broken` exercises compiler diagnostics. `../fixtures/Missing` exercises include failures.
-- `../fixtures/DhtBroken` separates dependency setup from code repair.
-- `../fixtures/SerialOnly` is the Nano ESP32 compilation fixture.
+- [Blink](../fixtures/Blink/Blink.ino) emits a serial marker once per loop. Compare the count and interval checks.
+- [Broken](../fixtures/Broken) exercises compiler diagnostics. [Missing](../fixtures/Missing) exercises include failures.
+- [DhtBroken](../fixtures/DhtBroken) separates dependency setup from code repair.
+- [SerialOnly](../fixtures/SerialOnly) is the Nano ESP32 compilation fixture.
 
 Keep credentials and test profiles outside the source tree. Read the [security boundaries](../SECURITY.md) before changing any action that sends data, runs a tool or writes a file.

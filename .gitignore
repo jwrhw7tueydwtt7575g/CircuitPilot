@@ -1,0 +1,7 @@
+node_modules/
+dist/
+artifacts/
+*.vsix
+.env*
+CircuitPilot_12_Codex_Build_Prompts.md
+CircuitPilot_Implementation_Blueprint.docx

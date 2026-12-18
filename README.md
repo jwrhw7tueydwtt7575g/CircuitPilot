@@ -6,19 +6,19 @@
   <a href="docs/RELEASE.md"><img src="docs/media/preview.svg" alt="Preview 0.1.0-alpha.1"></a>
   <a href="docs/COMPATIBILITY.md"><img src="docs/media/ide.svg" alt="Arduino IDE 2.3.11"></a>
   <a href="docs/COMPATIBILITY.md"><img src="docs/media/cli.svg" alt="Arduino CLI 1.6.0"></a>
-  <a href="docs/TEST_REPORT.md"><img src="docs/media/gate.svg" alt="Public archive gate, 107 tests passed"></a>
+  <a href="docs/TEST_REPORT.md#public-preview-verification"><img src="docs/media/gate.svg" alt="Public archive gate, 121 tests passed"></a>
 </p>
 
 <p align="center">
   <strong><a href="https://circuitpilot.vercel.app/downloads/circuitpilot-0.1.0-alpha.1.vsix">Download the VSIX</a></strong> ·
-  <a href="https://circuitpilot.vercel.app/#how-it-works">Watch the 30-second walkthrough</a> ·
+  <a href="https://circuitpilot.vercel.app/#how-it-works">Watch the 30-second illustrated Debug walkthrough</a> ·
   <a href="https://circuitpilot.vercel.app/#tour">Explore the tour</a> ·
   <a href="https://circuitpilot.vercel.app/">Website</a>
 </p>
 
 CircuitPilot opens beside your sketch in Arduino IDE. Ask what the code does, review a proposed edit line by line, then compile it with Arduino CLI. For Uno Blink, you can check the resulting firmware against a simulated serial timing requirement before touching a board.
 
-**Start locally.** Reading, comment previews, compilation and simulation work without a model key. Ask and Agent use your Command Code account after confirmation. The extension has no upload, flashing or serial monitor command.
+**Start locally.** Reading, comment previews, compilation and simulation work without a model key. Debug compiles locally first. A clean build finishes without contacting a model. Ask, Agent and optional compiler repairs use Command Code after confirmation. The extension has no upload, flashing or serial monitor command.
 
 [Install](#install-on-ubuntu) · [Try Blink](#try-blink) · [Features](#choose-an-action) · [Privacy](#model-and-privacy) · [Evidence](#what-was-tested) · [Development](#build-from-source) · [Troubleshooting](#troubleshooting)
 
@@ -34,8 +34,8 @@ CircuitPilot opens beside your sketch in Arduino IDE. Ask what the code does, re
 The timing probe expects **1,000 ± 25 ms** at 16 MHz. The edited case is an intentional negative test from an earlier IDE run. [See the recorded runs](docs/TEST_REPORT.md).
 
 1. Open a disposable copy of `Blink/Blink.ino`. Use the example below, which prints at 9600 baud. The ordinary LED-only Blink example lacks the required messages.
-2. Run **CircuitPilot: Open** from the command palette. Select **Read**, then try **Preview comment → Apply → Undo**. Save the original.
-3. After [setting up the CLI](#install-on-ubuntu), select **Build**. With a trusted external `simavr`, check for three complete `PULSE` lines. Use `uno-cycles` to check the spacing.
+2. Run **CircuitPilot: Open** from the command palette. Use the Assistant setup checklist for your key, board and CLI. Explore Build, Hardware and History alongside Assistant. Select **Read**, then try **Preview comment → Apply → Undo**. Save the original.
+3. After [setting up the CLI](#install-on-ubuntu), run **Debug** on the saved sketch, then select **Build**. With a trusted external `simavr`, check for three complete `PULSE` lines. Use `uno-cycles` to check the spacing.
 4. Optionally ask **“Why is there one second between messages?”** Then give Agent the task **“Change both Blink delays to 250 ms. Keep the serial output unchanged.”**
 5. Review both changes before **Apply and build**. Run the timing check again. Use **Undo**, save and rebuild to restore the original behavior.
 
@@ -66,10 +66,10 @@ Tested on **Ubuntu 24.04.5 x64** with **Arduino IDE 2.3.11**. Use a disposable p
 
 ### 1. Verify the preview
 
-[Download CircuitPilot 0.1.0-alpha.1](https://circuitpilot.vercel.app/downloads/circuitpilot-0.1.0-alpha.1.vsix) · **149,867 bytes** · publisher ID `local-preview`. Run this in the download directory and stop unless it reports `OK`.
+[Download CircuitPilot 0.1.0-alpha.1](https://circuitpilot.vercel.app/downloads/circuitpilot-0.1.0-alpha.1.vsix) · **158,001 bytes** · publisher ID `local-preview`. Run this in the download directory and stop unless it reports `OK`.
 
 ```sh
-echo "9b1271174fc2c312d71bfd10f230dc333fba213b5d5204fe8f679082956e7223  circuitpilot-0.1.0-alpha.1.vsix" | sha256sum -c -
+echo "6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b  circuitpilot-0.1.0-alpha.1.vsix" | sha256sum -c -
 ```
 
 ### 2. Install and open the panel
@@ -78,7 +78,7 @@ Start the IDE once and confirm its plugin directory in the startup log. Close al
 
 ```sh
 mkdir -p ~/.arduinoIDE/plugins
-cp circuitpilot-0.1.0-alpha.1.vsix ~/.arduinoIDE/plugins/circuitpilot.vsix
+cp -i circuitpilot-0.1.0-alpha.1.vsix ~/.arduinoIDE/plugins/circuitpilot.vsix
 ```
 
 Restart the IDE, open your sketch and press **Ctrl+Shift+P**. Run **CircuitPilot: Hello World**, then **CircuitPilot: Open**. If either command is missing, check the loader log before continuing.
@@ -86,7 +86,7 @@ Restart the IDE, open your sketch and press **Ctrl+Shift+P**. Run **CircuitPilot
 ### 3. Choose the toolchain
 
 - **Choose CLI** → select a trusted `arduino-cli` 1.6.0 → compare its absolute path and SHA-256 against an independent trusted copy → **Trust**. Repeat after replacing the executable.
-- **Scan** initializes a profile separate from the IDE. It may download indexes and built-in tools. Select **Arduino Uno** in the IDE and approve installation of `arduino:avr@1.8.6`.
+- Select **Arduino Uno** in the IDE. In **Build**, approve installation of `arduino:avr@1.8.6`. The isolated CLI profile may download indexes and built-in tools. **Scan** lists local ports and is optional.
 - For DHT sketches, approve **Adafruit Unified Sensor 1.1.15** first, then **DHT sensor library 1.4.6**. Blink needs neither library.
 - For simulation, verify the selected external executable and digest. See the [simulator setup and test procedure](docs/TEST_REPORT.md#reproduction).
 
@@ -94,21 +94,22 @@ Restart the IDE, open your sketch and press **Ctrl+Shift+P**. Run **CircuitPilot
 
 | Action | What happens | What you control |
 | --- | --- | --- |
-| Read / Ask | Inspect the active sketch locally or request a read-only explanation. | Confirm before sending filtered source and your question. |
+| Read / Ask | Inspect the active sketch locally or request a concise read-only explanation without a board or CLI. | Confirm before sending filtered source and your question. |
 | Preview comment | Review a small editor edit. | Apply explicitly. Undo requires the same unchanged edit and context. |
+| Debug | Compile locally, then offer repair only for compiler errors. Repeated proposals stop. | Approve sharing filtered source and compiler errors for up to five calls. Approve each edit individually. |
 | Agent | Review a plan and diff. After approval, the extension saves and compiles. Repairs are bounded to five attempts and six model calls. | Approve each edit. Stop if the plan or scope changes. |
 | Build | Compile with real tools, record source and binary SHA-256 digests and retain up to five managed successes per profile. | Check the board and saved source. Preserve older firmware separately. |
 | Check wiring | Compare declared parts and sketch pin use against the Uno R3 profile. | Inspect the wiring yourself. A static result cannot establish physical safety. |
 | Simulate | Check UART message count or timing against a compiled Blink artifact. | Choose and verify the simulator. Physical behavior remains unverified. |
 | History / Recheck / Export | Review up to 100 events per workspace and copy sanitized stages, counts and timestamps. | Recheck only an unchanged saved sketch on the same board and port after interruption. |
 
-**Single-file scope.** Build and Agent require one saved main `.ino` matching the folder name. Additional `.ino`, `.pde`, C/C++, assembly or header files, `src/` and custom build inputs such as `sketch.yaml` block the operation. Keep multi-file projects intact. Only use a separate copy if it is self-contained.
+**Single-file scope.** Build, Debug and Agent require one saved main `.ino` matching the folder name. Additional `.ino`, `.pde`, C/C++, assembly or header files, `src/` and custom build inputs such as `sketch.yaml` block the operation. Keep multi-file projects intact. Only use a separate copy if it is self-contained.
 
 ### Inside Arduino IDE
 
 ![Arduino IDE with Blink open beside CircuitPilot. The Hardware tab shows a DHT11 assigned to D13 and a BLOCKED result.](docs/media/uno-wiring.png)
 
-*Actual Ubuntu IDE test capture from the later panel build. The downloadable preview has an earlier layout.* The DHT11 declaration uses D13, which Blink already drives through `LED_BUILTIN`. The conflict is detected without connecting a board.
+*Ubuntu IDE test capture of the four-view panel.* The DHT11 declaration uses D13, which Blink already drives through `LED_BUILTIN`. The conflict is detected without connecting a board.
 
 | Board | Verified scope |
 | --- | --- |
@@ -124,8 +125,9 @@ Choose **Set API key** in the native masked prompt, then **Test connection**. Re
 | Setting | Behavior |
 | --- | --- |
 | Provider | Command Code only · `deepseek/deepseek-v4-flash` |
-| Fixed endpoint | `https://api.commandcode.ai/provider/v1/chat/completions` |
+| Fixed non-streaming endpoint | `https://api.commandcode.ai/provider/v1/chat/completions` |
 | Key lifetime | Panel memory only. **Forget key** or close the panel to clear it. |
+| One-run port check | Agent and Debug can scan once with permission. Declining resets the checkbox. Addresses and device names stay local. Only the count and board match can be shared after separate approval. |
 | Agent sharing | One consent prompt covers up to six calls, including subsequent source and compiler errors. Each edit still requires approval. |
 | Local controls | Scoped paths, symlink checks, restricted CLI arguments, executable trust checks and no telemetry. |
 
@@ -133,21 +135,20 @@ Never put credentials in the task, sketch or logs. Redaction can miss arbitrary 
 
 ## What was tested
 
-Two packages share the version label `0.1.0-alpha.1`. Use the **archive digest** to identify the one you are running. These are recorded results for specific builds.
+Earlier builds share the version label `0.1.0-alpha.1`. Verify the full SHA-256 above before installing.
 
-| Evidence | Public preview · 149,867 bytes | Later local build · 158,001 bytes |
+| Evidence for the 158,001-byte public preview | Status | Scope |
 | --- | --- | --- |
-| SHA-256 prefix | `9b1271174fc2` | `6c87ef0f4c57` |
-| Automated gate | 107 passed, 2 legacy Ollama cases skipped | 121 passed, 2 legacy Ollama cases skipped |
-| Ubuntu IDE | Extra tab rejected, D13 conflict blocked, Blink build and timed simulation passed | Build and Debug passed on Blink with unchanged source |
-| Live Command Code | NOT_RUN | NOT_RUN |
-| Physical board | NOT_RUN | NOT_RUN |
+| Automated gate | PASS | 121 passed, 2 legacy Ollama cases skipped with real CLI, ESP32 and simulation enabled. Typecheck, lint, build, packaging and inspection passed. |
+| Ubuntu IDE 2.3.11 | PASS | Panel, Build and Debug harness on Blink with unchanged source. An earlier panel check at 391 px passed in both themes. |
+| Local DHT library checks | PASS | Median fell from 401 ms to 205 ms across seven runs per build in the isolated CLI profile. |
+| Live Command Code | NOT_RUN | Request, latency and live 401/429 handling. End-to-end testing passed only on an earlier 147,175-byte archive. |
+| Other environments | NOT_RUN | Physical boards, upload, serial, Nano ESP32 GUI, Windows, macOS and hosted CI. |
+| Formal release | BLOCKED | License, publisher, repository decisions and wider acceptance remain open. |
 
-The live Command Code test passed on a **separate earlier 147,175-byte archive**. The [20/20 benchmark](docs/BENCHMARK.md) uses scripted cases. Windows, macOS, Nano ESP32 GUI, hosted CI and live 401/429 handling remain unverified. [Full test report](docs/TEST_REPORT.md) · [Compatibility](docs/COMPATIBILITY.md) · [Release notes](docs/RELEASE.md)
+The [20/20 benchmark](docs/BENCHMARK.md) uses scripted cases. [Public preview evidence](docs/TEST_REPORT.md#public-preview-verification) · [Compatibility](docs/COMPATIBILITY.md) · [Release notes](docs/RELEASE.md)
 
 ## Build from source
-
-The current source includes the four-view panel, **Debug** and optional one-run port checks. Debug compiles locally first. A repairable error can lead to a sharing prompt. **Check ports → Scan once** requires approval. Only the port count and board match are eligible for a separately approved model request.
 
 These developer commands require a full source workspace with the root `package.json`, lockfile and packages. For the evaluation preview, follow [Install on Ubuntu](#install-on-ubuntu).
 
@@ -180,7 +181,7 @@ Close the IDE. Move aside only the copied `~/.arduinoIDE/plugins/circuitpilot.vs
 
 ## Project status
 
-The public download is an evaluation preview. **Formal release is BLOCKED** pending license, publisher and wider acceptance decisions. See [LICENSE](LICENSE), [third-party notices](NOTICE) and [release notes](docs/RELEASE.md).
+The public download is an evaluation preview. **Formal release is BLOCKED** pending license, publisher, repository and wider acceptance decisions. See [LICENSE](LICENSE), [third-party notices](NOTICE) and [release notes](docs/RELEASE.md).
 
 Independent project. Not affiliated with or endorsed by Arduino.
 

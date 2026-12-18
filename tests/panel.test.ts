@@ -1,0 +1,37 @@
+import { expect, test } from "vitest";
+import { Script } from "node:vm";
+import { html, message } from "../packages/extension/ui";
+import { panelScript } from "../packages/extension/panelScript";
+
+test("panel exposes each supported user action exactly once and sends only allowed fields", () => {
+  const markup = html().split("<script")[0];
+  const values = (attr: string) =>
+    Array.from(
+      markup.matchAll(new RegExp(" " + attr + '="([^"]+)"', "g")),
+      (m) => m[1],
+    );
+  const ids = values("id");
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(values("data-page")).toEqual([
+    "assistant",
+    "builds",
+    "hardware",
+    "runs",
+  ]);
+  for (const page of values("data-page")) expect(ids).toContain(page);
+  const actions = [...values("data-action"), "ready"];
+  expect(actions.sort()).toEqual([...message.shape.action.options].sort());
+  const fields = Object.fromEntries(values("name").map((name) => [name, ""]));
+  for (const action of actions)
+    expect(message.safeParse({ action, fields }).success).toBe(true);
+});
+test("webview script parses, uses text sinks and starts without empty result panels", () => {
+  expect(() => new Script(panelScript)).not.toThrow();
+  expect(panelScript).not.toMatch(
+    /innerHTML|insertAdjacentHTML|document.write/,
+  );
+  expect(html()).toContain('send("ready")');
+  expect(html().match(/class="result" hidden/g)).toHaveLength(5);
+  expect(html()).toContain('name="scanports" value="yes"');
+  expect(html()).toContain("DeepSeek V4 Flash");
+});

@@ -1,0 +1,7 @@
+**/*
+!dist/main.js
+!icon.png
+!README.md
+!package.json
+!LICENSE
+!NOTICE

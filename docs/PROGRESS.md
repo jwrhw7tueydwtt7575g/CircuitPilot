@@ -1,0 +1,179 @@
+# Prompt completion log
+Each Done note closes the local work attempted for that prompt. Outstanding gates and missing implementation are listed separately. No end-to-end acceptance is implied.
+
+## Done with Prompt 01 · Scaffold
+Created seven packages, AGENTS.md, docs, scripts and manifest test. npm ci PASS after syncing workspace lock. Host versions from tagged source only pending binary inspection. Initial package retained at artifacts/01.vsix.
+
+Automated PASS via `sh scripts/gate.sh 01` (typecheck, lint, Vitest, build, package, archive inspection). Tests 1 passed (1). VSIX at artifacts/circuitpilot.vsix, replaced on next build. Log artifacts/01.log. GUI BLOCKED pending confirmed profile. Physical NOT_RUN. Next 02.
+
+## Done with Prompt 02 · Panel
+Added context contracts, IDE adapter, panel, reversible comment preview and editor tests. Scoped lint to source after generated JS was flagged. Manual Blink Read → Preview comment → Apply → Undo and native Verify/Upload UI NOT_RUN. Preferences deferred.
+
+Automated PASS via `sh scripts/gate.sh 02` (typecheck, lint, Vitest, build, package, archive inspection). Tests 5 passed (5). VSIX at artifacts/circuitpilot.vsix, replaced on next build. Log artifacts/02.log. GUI BLOCKED pending confirmed profile. Physical NOT_RUN. Next 03.
+
+## Done with Prompt 03 · Providers
+Added providers/index, extension/provider, Ask, connection and HTTP tests. Live cloud BLOCKED no supplied key, localhost:11434/api/tags returned empty list. No model discovery UI or persisted keys. No live-agent testing.
+
+Automated PASS via `sh scripts/gate.sh 03` (typecheck, lint, Vitest, build, package, archive inspection). Tests 17 passed (17). VSIX at artifacts/circuitpilot.vsix, replaced on next build. Log artifacts/03.log. GUI BLOCKED pending confirmed profile. Physical NOT_RUN. Next 04.
+
+## Done with Prompt 04 · CLI
+Added arduino-tools/cli, extension/tools and CLI tests. Real isolated listCores, listBoards and listLibraries exit 0, empty. CLI initialized built-in utilities and indexes in artifacts/profile. Core and DHT install BLOCKED awaiting permission. Limited curated dependency lookup, no general resolver. Board selected via IDE.
+
+Automated PASS via `sh scripts/gate.sh 04` (typecheck, lint, Vitest, build, package, archive inspection). Tests 26 passed (26). VSIX at artifacts/circuitpilot.vsix, replaced on next build. Log artifacts/04.log. GUI BLOCKED pending confirmed profile. Physical NOT_RUN. Next 05.
+
+## Done with Prompt 05 · Build
+Added arduino-tools/build, Build UI, fixtures and tests. Real CP_CLI=$PWD/artifacts/arduino-cli CP_PROFILE=$PWD/artifacts/profile npm test FAIL (artifacts/real05.log). No AVR platform, so Blink, Broken and Missing blocked before compilation. Unknown rejected. Single-file saved sketches only. No native diagnostic links. No verified firmware.
+
+Automated PASS via `sh scripts/gate.sh 05` (typecheck, lint, Vitest, build, package, archive inspection). Tests 31 passed | 1 skipped (32). VSIX at artifacts/circuitpilot.vsix, replaced on next build. Log artifacts/05.log. GUI BLOCKED pending confirmed profile. Physical NOT_RUN. Next 06.
+
+## Done with Prompt 06 · Agent
+Added agent-core/run, extension/agent and scripted tests. Scripted stop, invalid tool, repeated error, cancellation, 429, decline and stale edit. Real MVP BLOCKED. Missing dependency pauses for manual Install and restart. No automatic resume, retry or cumulative token accounting. One-step undo.
+
+Automated PASS via `sh scripts/gate.sh 06` (typecheck, lint, Vitest, build, package, archive inspection). Tests 39 passed | 1 skipped (40). VSIX at artifacts/circuitpilot.vsix, replaced on next build. Log artifacts/06.log. GUI BLOCKED pending confirmed profile. Physical NOT_RUN. Next 07.
+
+## Done with Prompt 07 · Serial
+Added arduino-tools/serial and scripted port regression tests. PHYSICAL_NOT_RUN. No production device adapter or enabled upload. Scripted lease, disconnect, unknown flash, approval denial and 3 samples only. Reconnect and rollback unsupported.
+
+Automated PASS via `sh scripts/gate.sh 07` (typecheck, lint, Vitest, build, package, archive inspection). Tests 48 passed | 1 skipped (49). VSIX at artifacts/circuitpilot.vsix, replaced on next build. Log artifacts/07.log. GUI BLOCKED pending confirmed profile. Physical NOT_RUN. Next 08.
+
+## Done with Prompt 08 · Wiring
+Added validation/index and hardware table. Uno R3 A000066 only. LED+resistor and DHT11 pin declarations, bare BME280 denied, no confirmed I2C breakout. Metadata search only. Partial parser, no physical validation. ESP32 unsupported.
+
+Automated PASS via `sh scripts/gate.sh 08` (typecheck, lint, Vitest, build, package, archive inspection). Tests 56 passed | 1 skipped (57). VSIX at artifacts/circuitpilot.vsix, replaced on next build. Log artifacts/08.log. GUI BLOCKED pending confirmed profile. Physical NOT_RUN. Next 09.
+
+## Done with Prompt 09 · Simulation
+Added simulation/index, Simulate and SerialOnly fixture. simavr absent, no AVR build, actual simulation BLOCKED. Experimental Uno serial count only, no simulated timestamps or component models. ESP32 core absent, NOT_RUN.
+
+Automated PASS via `sh scripts/gate.sh 09` (typecheck, lint, Vitest, build, package, archive inspection). Tests 61 passed | 1 skipped (62). VSIX at artifacts/circuitpilot.vsix, replaced on next build. Log artifacts/09.log. GUI BLOCKED pending confirmed profile. Physical NOT_RUN. Next 10.
+
+## Done with Prompt 10 · Recovery
+Added history, preferences, clipboard preview, native edit confirmation, action allowlist, tests and SECURITY.md. npm audit 1 low and 7 moderate across vsce, cheerio, cheerio-select, css-select, css-what, esbuild, glob and minimatch. No forced upgrades. Lock license scan, bundle notice pending. No automatic resume. GUI walkthrough and uninstall NOT_RUN.
+
+Automated PASS via `sh scripts/gate.sh 10` (typecheck, lint, Vitest, build, package, archive inspection). Tests 63 passed | 1 skipped (64). VSIX at artifacts/circuitpilot.vsix, replaced on next build. Log artifacts/10.log. GUI BLOCKED pending confirmed profile. Physical NOT_RUN. Next 11.
+
+## Done with Prompt 11 · Validation
+Added workflows/verify, benchmark script and TEST_REPORT. npm run benchmark 20/20 fixture checks. npm run verify:cli with isolated CP_CLI and CP_PROFILE FAIL 1 suite (5 unit checks passed), artifacts/real11.log. Hosted CI NOT_RUN. Recommendation preview only.
+
+Automated PASS via `sh scripts/gate.sh 11` (typecheck, lint, Vitest, build, package, archive inspection). Tests 63 passed | 1 skipped (64). VSIX at artifacts/circuitpilot.vsix, replaced on next build. Log artifacts/11.log. GUI BLOCKED pending confirmed profile. Physical NOT_RUN. Next 12.
+
+## Done with Prompt 12 · Preview
+Added README, CONTRIBUTING, CHANGELOG, LICENSE restriction, Zod NOTICE, release and upstream notes, issue template and manual workflow. npm ci PASS. Corrected LICENSE.txt archive check. Final 0.1.0-alpha.1 package 144376 bytes, SHA-256 703afd937cae21156077d89f5fe1b7ef035eaa67ba599d2aa4c743ed6e8e6d5f verified. Real CLI test still FAIL missing AVR core (artifacts/real12.log). PREVIEW/BLOCKED, no publication. Publisher and license pending owner choice.
+
+Automated PASS via `sh scripts/gate.sh 12` (typecheck, lint, Vitest, build, package, archive inspection). Tests 63 passed | 1 skipped (64). VSIX at artifacts/circuitpilot.vsix, replaced on next build. Log artifacts/12.log. GUI BLOCKED pending confirmed profile. Physical NOT_RUN. Next approve isolated installation and rerun failed gates.
+
+## Continuation · Done with Prompt 01
+PASS Arduino IDE 2.3.11 from verified ZIP on Ubuntu, disposable HOME under artifacts/home, Xvfb :187. Electron sandbox unavailable under this account. Isolated test launch used --no-sandbox and loopback debugging only. Copied preview to ~/.arduinoIDE/plugins, invoked Hello World through Ctrl+Shift+P, observed Hello World from CircuitPilot (artifacts/hello.png, gui.log). Next 02.
+
+## Continuation · Done with Prompt 02
+PASS actual IDE panel read of Blink, Preview comment, native Apply, Undo and cmp against original. Board picker selected Arduino UNO with no port, panel received arduino:avr:uno. Native Verify PASS 1960 bytes flash, 194 SRAM with IDE-managed AVR 1.8.8. Upload button visible, NOT_RUN. Evidence artifacts/verify.png. Next 03.
+
+## Continuation · Done with Prompt 03
+Added loopback model discovery and Ollama structured response option, tests and panel selection. sh scripts/gate.sh re03 PASS 64, one opt-in skip. Live IDE Ask PASS with isolated Ollama 0.40.19 on 127.0.0.1:19434, qwen2.5-coder:1.5b digest d7372fd82851, 80 generated tokens (artifacts/chat.txt and chat.png). Cloud NOT_RUN. Next 04.
+
+## Continuation · Done with Prompt 04
+Actual IDE Choose CLI and Scan returned no ports. Installed AVR 1.8.6, Adafruit Unified Sensor 1.1.15 and DHT sensor library 1.4.6 through the panel with individual confirmations. Verified via CLI lib list (artifacts/libversions.log, library.json). Separate clean profile AVR 1.8.6 for negative tests. Added architecture-aware metadata resolution and ambiguity tests. sh scripts/gate.sh re04 PASS. Next 05.
+
+## Continuation · Done with Prompt 05
+Fixed missing optional builder properties, added regression and native diagnostic markers. CP_CLI and CP_PROFILE set to artifacts/arduino-cli and artifacts/profile, sh scripts/gate.sh re05 PASS 67. Blink exit 0, HEX a9a148658a01075aed8643c576682d005e96501292fc7881a0483f5eec469d18. Broken syntax line 9, Missing header line 1, unknown core exit 1. Replaced cached package, matched JS bytes, real panel Build returned BUILD_PASSED. Next 06.
+
+## Continuation · Done with Prompt 06
+Added structured Ollama proposals, token journal, sensitive-source pause and explicit DHT install sequence. Initial responses fenced C++ and were rejected. Normalized only a single complete fence, added regression. CP_LOCAL=1 npx vitest run tests/live.test.ts PASS 2, actual generated Blink and DhtBroken repair built with the real CLI, logs artifacts/live3.log, live-AuvrPi and live-2Qx5tl. Library install and repair verified separately. Actual IDE Agent changed both delays to 250, approved and compiled successfully, undo restored byte-identical fixture. Scripted repeat guard. sh scripts/gate.sh re06b PASS 68 with two live tests separate. Next 07.
+
+## Continuation · Done with Prompt 07
+CLI board list --json returned zero ports. Strengthened scripted one-use approval, configurable rate and assertion, finite timestamps and bounded UTF-8 regression tests. Fixed busy-port precedence. sh scripts/gate.sh re07 PASS. PHYSICAL_NOT_RUN. Production upload and monitor remain disabled. Next 08.
+
+## Continuation · Done with Prompt 08
+In IDE declared LED D3, conflicting DHT11 D3 and queried ADC source. Correct conflict and Uno pinout returned. Extended validation for Adafruit level-shifted BME280 breakout, bus conflicts, and ABX00083 Nano ESP32 serial-only metadata. sh scripts/gate.sh re08 PASS. Physical wiring NOT_RUN. Next 09.
+
+## Continuation · Done with Prompt 09
+PASS on Ubuntu. Updated simulation/index, extension/main and build/sim tests. Compiled Uno Blink and Nano ESP32 SerialOnly (arduino:esp32:nano_nora, 2.0.18-arduino.5, 115200 in source). The existing scripts/uno-cycles.c probe is now selectable alongside simavr. CP_ESP=1 CP_SIM=$PWD/artifacts/bin/simavr with CP_CLI and CP_PROFILE as above, sh scripts/gate.sh re09b PASS 74, 2 live skips after correcting a test string syntax error. artifacts/sim-{serial,cycles,timeout,stop}.json show three complete UART lines, 111691/16112976/32114303 cycles at 16 MHz, timeout FAIL and cancellation NOT_RUN as expected. Earlier actual GUI count PASS. Physical NOT_RUN, ESP32 simulation UNSUPPORTED. Next 10.
+
+## Continuation · Done with Prompt 10 local checks
+Updated extension/{ui,tools,main,agent,recovery}, agent-core/run, editor/run tests and COMPATIBILITY. Grouped controls, Stop/Escape, explicit install revalidation, per-sketch bounded history and guarded Recheck. sh scripts/gate.sh re10c PASS 76, 2 live skips with 09 flags. npm audit 1 low, 7 moderate, 0 high or critical (artifacts/audit10.json), lock license inventory licenses10.log, owner review pending. IDE on Xvfb, disposable profile with copied toolchains. See artifacts/qualify/{walk10.log,light.png,dark.png,removed.log}. Tested cancellation, build, timed simulation, Export preview without clipboard copy, both themes and uninstall with unchanged Blink. FAIL first restart lost workspaceState (restart10.log). Replaced with scoped private atomic history files. Actual retest PASS cancel.log and recheck.log, model and CANCELLED restored, chose CLI again, Recheck BUILD_PASSED. Full human accessibility walkthrough NOT_RUN. Physical NOT_RUN. Next 11.
+
+## Continuation · Done with Prompt 11 local validation
+Updated .github/workflows/verify.yml to require pinned Nano ESP32 alongside AVR on Linux. Updated TEST_REPORT and BENCHMARK. Ran sh scripts/gate.sh re11 with CLI, DHT, CP_LOCAL, CP_ESP and CP_SIM (see TEST_REPORT) PASS 78 without skips, npm run benchmark PASS 20/20. Two live model builds separately passed scripts/uno-cycles.c. IDE re10c candidate edited and compiled Blink, correctly failed the wrong period, Undo restored original. Evidence artifacts/qualify/*11* and artifacts/gate11-summary.log. Hosted CI, cloud, physical NOT_RUN. Next 12 preview only.
+
+## Continuation · Done with Prompt 12 local preview
+PREVIEW/BLOCKED. Updated README, extension README, SECURITY, CHANGELOG, docs/{COMPATIBILITY,RELEASE,TEST_REPORT}, scripts/inspect.mjs. Preserved lock and local-preview identity. npm ci PASS (ci12.log), npm run verify:cli PASS 9 (cli12.log), sh scripts/gate.sh re12 PASS 76 with two live skips (previously PASS re11). Exact 0.1.0-alpha.1 artifacts/circuitpilot.vsix 147969 bytes, 59ed1f5607f7594e00f9b2e3944171b9cf2aa8d62cc84c40cb0095b66d55564b. Companion checksum verified. Last working state is this archive in disposable Ubuntu IDE 2.3.11. artifacts/final/results.log confirms activation, Stop, successful build, real 3-pulse cycle test and live Ollama response. Answer accuracy FAIL for 500 vs 1000 ms. See TEST_REPORT. No hardware writes, Git push, tag or publication. Next owner decisions on licensing, publisher and repository. Physical tests need separate board, port, artifact, setup and approval. Cloud, hosted CI and other OS NOT_RUN. No remaining numbered prompts.
+
+## End-to-end review · 2026-12-18
+PREVIEW/BLOCKED. Review only. No implementation or VSIX changes. Rebuilt the extension bundle separately with the package build flags and compared it byte-for-byte with dist and installed JS. node scripts/inspect.mjs and sha256sum -c PASS for the same re12 package. From artifacts, timeout 230 bash review/check exercised the disposable Ubuntu IDE 2.3.11 with copied toolchains, Xvfb and Electron sandbox disabled. Hello, Open, Stop, Build, timed Simulate, Ollama Ask and unchanged Blink PASS (review/results.log, walk.log, chat.png). npm run typecheck, npm run lint and npm test with all live flags PASS 78/78 (review/suite.log). Ran artifacts/uno-cycles on both live generated and repaired HEX files, exit 0 (live-nLa0GJ and live-A6zWrE uart.log). No device connected or flashed by the review. Physical, cloud, hosted CI and other OS NOT_RUN.
+
+Additional checks FAIL. From project root with source artifacts/env, node artifacts/review/probes.mjs reported BUILD_PASSED after silently excluding Other.pde. Direct arduino-cli compile of artifacts/review/Extra with the same config and Uno FQBN exited 1 on that tab. See artifacts/review/{probes.ts,probes.log,direct.log}. Also reproduced NO_DETECTED_CONFLICT on a DHT11 declared on pin 13 while the sketch drives LED_BUILTIN, and the Uno profile points to the Nano datasheet. Next address input preflight before Agent edits or compilation, pin roles and board reference selection. Keep upload disabled.
+
+## Multi-provider setup · December 18
+Updated packages/providers/index.ts, extension/{provider,ui,main,agent,recovery}.ts, tests/{editor,provider}.test.ts, README, SECURITY, CHANGELOG and docs/{COMPATIBILITY,RELEASE,TEST_REPORT}. Added DeepSeek Flash, Gemini preset, authenticated model picker, endpoint-scoped in-memory panel keys, native setup and removal, provider/model preferences. No endpoint or key persistence. sh scripts/gate.sh providers/build with CLI, ESP and simulator PASS 86 with 2 live skips. Full npm run typecheck, lint and npm test with CP_LOCAL=1 also PASS 88/88. Original GUI automation stopped at the file picker. Rerun with artifacts/providers/again PASS, verified CLI chooser, actual local Ollama discovery, Test connection, Ask, Stop, Build, simulation, native password input using dummy data, key clearing and cancelled entry returned Idle. Ask timing explanation FAIL as in TEST_REPORT. No live cloud keys or physical tests. Current preview artifacts/circuitpilot.vsix 149896 bytes, e20edb436b72b9529ce4646d68cf64ee1e896e6ad9a4e23f475f6a14c3a03bac. Prior package retained under artifacts/providers/previous. Next verify cloud access using user-controlled keys in the native password dialog. Previous review issues remain open. PREVIEW/BLOCKED.
+
+## Command Code only · December 18
+Updated packages/providers/{commandcode,index}.ts, extension/{main,agent,provider,ui}.ts, extension README, tests/commandcode.test.ts, README, CHANGELOG, SECURITY and compatibility, release and test docs. Fixed IDE route to deepseek/deepseek-v4-flash at api.commandcode.ai/provider/v1/chat/completions. No overrides or fallback. Added Command Code credential redaction. sh scripts/gate.sh commandcode/gate with real CLI, CP_ESP and CP_SIM PASS 90, two live Ollama skips. Replaced only the disposable test profile copy. From artifacts, bash commandcode/check PASS masked dummy input, route confirmation, decline and key clearing. No source sent. Live Command Code NOT_RUN pending rotated session key. Physical NOT_RUN. Last working preview artifacts/circuitpilot.vsix 147175 bytes, checksum 3a2d7f24b1ae3ea962ad4aceede28b602b5700df2cb1b6a1a4a16ad0e510b0f9. PREVIEW/BLOCKED. Prior review findings open.
+
+## Command Code live E2E · December 18
+Updated docs/{PROGRESS,TEST_REPORT,COMPATIBILITY}.md only; no source or VSIX changes. Used the user-supplied ephemeral Command Code key for live E2E against the current 147175-byte 3a2d7f24b1ae3ea962ad4aceede28b602b5700df2cb1b6a1a4a16ad0e510b0f9 VSIX fixed to deepseek/deepseek-v4-flash at api.commandcode.ai/provider/v1/chat/completions. Key read from environment/temporary file only, not present in repo, artifacts or profile storage; temporary file deleted. Headless commandcode adapter PASS: Test connection OK (usage 45), Ask accurate 1000 ms (usage 405). Headless agent with real artifacts/arduino-cli and DHT profile PASS: Generate COMPLETE BUILD_PASSED (739 tokens, 9003 ms) with simavr 3 PULSE PASS and uno-cycles 1000 ± 25 ms PASS; Repair COMPLETE BUILD_PASSED (650 tokens, 8186 ms) with both simulations PASS and HEX a9a148658a01075aed8643c576682d005e96501292fc7881a0483f5eec469d18. Actual IDE 2.3.11 on Xvfb with disposable providers/home profile PASS: masked native key entry, exact route confirmation, Test connection (usage 50, OK), Ask accurate 500 + 500 ms (usage 303), Forget key; Agent consent → plan/diff → APPLY AND BUILD → activity BUILD_OK/COMPLETE, saved Blink 250/250, edited-firmware uno-cycles rejected ~500 ms period (exit 1), Undo + save restored byte-identical fixture. Evidence artifacts/e2e-commandcode/{provider-live.log,agent-live.log,gui-live.log,gui-agent.log,gui-*.png,live-bRgyyq/}. Standard typecheck/lint/test PASS 87 passed | 5 skipped (92); prior commandcode/gate PASS 90 with 2 Ollama skips remains the package gate. Live 401/429, Ollama, ESP32 GUI, physical, other OS and hosted CI NOT_RUN. Previous review findings remain open. Next rotate the shared key and address review findings. PREVIEW/BLOCKED.
+
+## December 18 · Build integrity and review fixes
+
+Updated arduino-tools/{build,cli,preflight,retention,executable}, agent-core/run, extension/{agent,main,tools}, providers/index, simulation/index and validation/index. Added tests/{agent-regression,extension,preflight} and extended hardware/provider tests. Updated .github/workflows/verify.yml, README, SECURITY, CHANGELOG and docs/{BENCHMARK,COMPATIBILITY,RELEASE,TEST_REPORT}. No dependency or lockfile changes.
+
+Reproduced false BUILD_PASSED vs CLI exit 1 on Other.pde. Shared saved single-file preflight now runs before Agent consent, dependency installation and edits, and before and after compilation. Existing case-insensitive assembly guard retained. Corrected Uno citation, comment handling and D13 conflict. Isolated credential masking from instructions, increased proposal limits, flushed decoders, prioritized errors and stabilized fingerprints by file and line. Distinguished timeout, cancellation and busy profile reports. Added SHA-256 trust checks and retention of five managed successful builds per profile. Existing unmarked directories are preserved.
+
+Focused Vitest PASS 59. With CP_CLI, CP_PROFILE, CP_SIM and CP_ESP=1, CP_LOCAL unset, sh scripts/gate.sh repair/final PASS 107 with 2 legacy Ollama cases skipped. npm run benchmark PASS 20/20. Updated CI profile command after direct Node TS import failed on new module dependencies. Local smoke PASS. Actual IDE via bash repair/ide from artifacts PASS on exact archive, including both negative actions, D13 block and timed simulation. Real retention check PASS. Evidence artifacts/repair/ and docs/TEST_REPORT.md. Last verified artifacts/circuitpilot.vsix 149867 bytes, SHA-256 9b1271174fc2c312d71bfd10f230dc333fba213b5d5204fe8f679082956e7223. Prior preview under artifacts/repair/previous. PREVIEW/BLOCKED for publication. Live Command Code, hosted CI, other OS and physical testing NOT_RUN on the new package. Next use a rotated key for live retest and review legacy evidence separately before any cleanup.
+
+## December 18 · CircuitPilot interface · PASS
+
+Reworked packages/extension/ui.ts, panelStyle.ts and panelScript.ts into responsive Assistant, Build, Hardware and History views. main.ts and provider.ts supply sketch and setup state. report.ts, agent.ts and tools.ts present results and keep detailed diagnostics available. Updated tests/editor.test.ts, added tests/panel.test.ts and refreshed both READMEs, CHANGELOG.md, docs/RELEASE.md and docs/TEST_REPORT.md.
+
+Automated PASS. Ran sh scripts/gate.sh panel/final with the isolated CLI, CP_ESP=1 and CP_SIM set, CP_LOCAL unset. Typecheck, lint, 109 tests, package and archive inspection passed. Two legacy local model tests skipped. Ran bash panel/verify from artifacts. The packaged extension ran in Arduino IDE 2.3.11 on Xvfb, read Blink, recovered from the missing CLI error via the native picker and digest confirmation, compiled Uno, flagged the D13 conflict, displayed history and fit a 391 px panel. Blink remained unchanged. Screenshots and logs are in artifacts/panel.
+
+Desktop launch PASS. Started the existing disposable desktop-qTZH8X profile with Arduino dark theme and CircuitPilot: Open. Verified visible Blink window, activation log, matching VSIX and deployed script. Last working package is artifacts/circuitpilot.vsix, 155943 bytes, SHA-256 75422c96ded7e726bcc1ffa5251ef8530d1a101e1ba12451f3188c970d0ba350. Previous package retained in artifacts/panel/previous. Desktop CLI trust and key entry remain user choices. Live Command Code and physical hardware NOT_RUN for this phase. Next check is user review in the disposable profile with an approved fresh key if needed.
+
+## December 18 · Agent completion, compiler debugging and optional port checks · PASS
+
+Updated packages/agent-core/run.ts and packages/extension/{agent,main,ports,tools,ui,panelScript,panelStyle}.ts. Debug compiles before contacting Command Code. Both modes verify build identity, bound repair attempts, stop repeated source cycles and show a terminal outcome. A one-run port scan requires an affirmative native prompt. Only a summary is eligible for the separately approved model request. Updated tests/{debug,panel}.test.ts, README.md, SECURITY.md, CHANGELOG.md and docs/{RELEASE,TEST_REPORT}.md.
+
+Automated PASS. With artifacts/env, CP_ESP=1, CP_SIM pointing to simavr and CP_LOCAL unset, sh scripts/gate.sh debug/gate passed typecheck, lint, 118 tests, build, package and inspection. Two optional legacy local model tests skipped. The initial IDE harness had no saved CLI trust, so the rerun selected and verified the executable in the native dialog. From artifacts, bash debug/verify and bash debug/run-broken passed on IDE 2.3.11. The two synthetic sketches stayed unchanged after Debug. Logs and screenshots in artifacts/debug. Desktop launch PASS for desktop-debug-Mb8buB, matching deployed bundle and visible DebugDemo window. Original Blink session left open.
+
+Last working VSIX is artifacts/circuitpilot.vsix (157785 bytes), SHA-256 5ff8ed8cc74ac91ea13303d627e5e3f7ec20f760f227c011764119afea7d2244. Prior build retained under artifacts/debug/previous. Live provider repair, physical port enumeration and hardware validation NOT_RUN. Next check requires user approval for an actual port scan or provider request. Serial debugging and upload remain UNSUPPORTED.
+
+## December 18 · Latency · PASS
+
+packages/agent-core/run.ts now requests compact exact patches for localized changes and normalizes multiline CRLF matches. packages/extension/provider.ts requests concise Ask responses. packages/extension/{agent,dht}.ts reuse one DHT inventory within a dependency check and refresh after each installation. packages/extension/main.ts reduces repeated panel updates on keystrokes and avoids transmitting cumulative raw compiler JSON while building. Added tests/latency.test.ts and updated docs/RELEASE.md and docs/TEST_REPORT.md.
+
+Automated PASS. Seven runs each with the real isolated CLI showed a median DHT inventory check of 401 ms before and 205 ms after. See artifacts/latency/{before,after}.log. sh scripts/gate.sh latency/gate with artifacts/env, CP_ESP=1, CP_SIM set to simavr and CP_LOCAL unset passed typecheck, lint, 121 tests, build, package and inspection. Two optional legacy local model tests skipped. bash latency/verify from artifacts passed packaged Build and Debug on Blink with Uno in Arduino IDE 2.3.11 and verified unchanged source. See artifacts/latency/gui.log.
+
+Last working package is artifacts/circuitpilot.vsix (158001 bytes), SHA-256 6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b. Both closed disposable desktop profiles updated for next launch, previous copies under artifacts/latency/previous. Live provider timing and hardware checks NOT_RUN. Next measurement would require approved live tasks on comparable inputs.
+
+## December 18 · Website · PASS
+Added website/ static page, local SVGs, checks, README and approved 149867-byte archived VSIX (9b127117…e7223 from artifacts/panel/previous). PASS cmp, sha256sum -c, npm run typecheck, npm run lint, node --check website/app.js, node website/verify.mjs and node website/browser-check.cjs with cached Playwright on loopback port 4173. HTTP 8/8, Chromium 320/390/1440 and no-JS 390 passed. Screenshots reviewed under artifacts/website/. Formal accessibility and performance audits, physical and live provider tests NOT_RUN. Release BLOCKED pending owner decisions and acceptance. Next review preview and distribution rights.
+
+## December 18 · Website walkthrough · PASS
+Added website/assets/blink.{jpg,webm}, transcript and tab resume in index.html, styles.css and app.js. Updated README, verify.mjs and browser-check.cjs. Python preview lacked byte ranges. node website/serve.mjs restored seeking. PASS node website/verify.mjs, npm run typecheck, npm run lint and node website/browser-check.cjs with cached Playwright (10 HTTP targets, 320/390/1440 playback and reload resume, 390 no-JS playback). Screenshots under artifacts/website/. Illustration only. Live and physical checks NOT_RUN. Publication BLOCKED pending owner review.
+
+## December 18 · Marketing site deployment · PASS
+Vercel CLI login and deploy --yes --prod from artifacts/website/circuitpilot (website/dist public files only). https://circuitpilot.vercel.app/ verified in unauthenticated Chromium HTTP 200 with video playback and seek PASS. VSIX excluded (404). No extension changes, hardware and provider checks NOT_RUN. Extension release BLOCKED pending owner decisions.
+
+## December 18 · Public preview download · PASS
+Owner authorized public download. Restored index.html and downloads/circuitpilot-0.1.0-alpha.1.vsix in website/dist and artifacts/website/circuitpilot. node website/verify.mjs and vercel deploy --yes --prod PASS. Unauthenticated Chromium on circuitpilot.vercel.app downloaded byte-identical 149867-byte archived preview (9b127117…e7223) through both buttons at 1440 and 390 px. No extension changes. Physical and live provider retests NOT_RUN. Formal release remains BLOCKED pending license, publisher, repository and acceptance.
+
+## December 18 · README and GitHub documentation · PASS
+Updated README.md, packages/README.md, website/README.md, docs/media, CHANGELOG and docs/RELEASE. Rendered three guides with local Chromium, checked local links and image loads, and matched public VSIX checksum. npm run typecheck, npm run lint, npm test (118 passed, 5 skipped), node website/verify.mjs and node scripts/inspect.mjs PASS. Separate checkout npm run verify and inspection PASS (117 passed, 6 skipped). GitHub main 03c1436 verified after push, 19 public documentation and visual files and eight topics. Public guides use workspace paths for files absent from the documentation repository. No implementation or private logs pushed. Evidence artifacts/readme/. Physical and provider retests NOT_RUN. Formal release BLOCKED. Next confirm source publication scope separately.
+
+## December 18 · Four-view public preview and illustrated Debug tour
+
+Updated website/{index.html,styles.css,app.js,assets/blink.*,downloads,verify.mjs,browser-check.cjs,README.md}, website/dist, artifacts/website/circuitpilot, README.md, CHANGELOG.md, docs/RELEASE.md and docs/media/{gate.svg,website.png}. Added mode, privacy and evidence sections, seven tour tabs and a local 30-second Debug animation. The video illustrates an example repair. No live provider or hardware run was performed.
+
+PASS companion sha256sum -c, node scripts/inspect.mjs and cmp for the 158,001-byte archive, SHA-256 `6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b`. Preserved the verified rollback at artifacts/panel/previous/circuitpilot.vsix. PASS node --check website/app.js, node website/verify.mjs, npm run typecheck, npm run lint and npm test (236 passed, 10 skipped including a second checkout). Vitest excluding artifacts passed 118 with 5 skipped under default flags. The recorded CLI/ESP32/simulator package gate remains 121 passed and 2 skipped.
+
+PASS vercel deploy --yes --prod from the linked staging directory. The first production seek timed out. Re-encoded the video to 543,884 bytes, allowed for network latency and redeployed. PASS node website/browser-check.cjs locally and with CP_LIVE=1 on https://circuitpilot.vercel.app/. Signed-out Chromium verified both clicked downloads, playback, seek, resume, navigation, themes, keyboard, clipboard, FAQ, reduced motion, 320/390/1440 px and 390 px without JS. No external requests, console errors or overflow observed. All ten HTTP 200 responses matched source bytes and the video range returned 206. Evidence and screenshots in artifacts/website/refresh/{local,live}, stage.log, deploy.log, browser-*.log and http-live.log.
+
+NOT_RUN on this archive for live Command Code, latency, live 401/429, physical hardware, upload/serial, ESP32 GUI, Windows/macOS and hosted CI. Formal release BLOCKED pending owner decisions and wider acceptance. Next, resolve release metadata and repeat acceptance on the chosen archive. The stale layout note in packages/README.md remains outside the permitted edit scope.
+
+## December 18 · Website review and corrections
+
+Updated website/{index.html,styles.css,app.js,verify.mjs,browser-check.cjs,README.md}, both public copies, README.md and docs/{COMPATIBILITY,TEST_REPORT}.md. Fixed an incomplete two-delay Agent diff, offscreen tour results and landscape keyboard focus, menu state on resize and current-section navigation. Added direct tour links, a copyable fixture-matched Blink sketch and safer install instructions. Clarified the optional CLI scan, consent scope and which archive has live provider and narrow-panel evidence.
+
+PASS npm run typecheck, npm run lint and npm test -- --exclude 'artifacts/**' (118 passed, 5 optional tests skipped, single project checkout). PASS node --check website/app.js, node scripts/inspect.mjs, companion checksum, rollback digest and node website/verify.mjs --distribution. The check rejected stale distribution files before sync. PASS local Chromium with and without JS, landscape focus, keyboard tabs, fixture comparison, blocked storage, clipboard fallback and forced colors. Reviewed desktop and mobile screenshots. Evidence in artifacts/website/review/ including ui-before.log, ui-after.log, motion.log, distribution.log and browser-local.log.
+
+PASS vercel deploy --yes --prod from artifacts/website/circuitpilot. All ten unauthenticated HTTP responses at https://circuitpilot.vercel.app/ returned 200 with identical bytes. Both clicked VSIX downloads matched 158,001 bytes and SHA-256 `6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b`. The initial live browser run stalled during video verification. Tightened the test to bound playback waits, require decoded frames, resume from 15 seconds and verify cleared storage after completion. PASS node website/browser-check.cjs locally and with CP_LIVE=1 at 320/390/1440 px and 390 px without JavaScript. See artifacts/website/review/{deploy.log,http-live.log,browser-live.log,live/}.
+
+Formal release remains BLOCKED pending owner decisions and broader acceptance. Live provider calls, physical devices, ESP32 GUI, Windows/macOS and hosted CI remain NOT_RUN for this archive. No extension or archive changes. Next, correct the obsolete layout note in packages/README.md when package edits are in scope.
