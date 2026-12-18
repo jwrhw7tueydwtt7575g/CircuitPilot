@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">CircuitPilot · The Arduino IDE copilot that shows its work.</title>
+  <desc id="desc">Over two seconds, original Blink produces two UART events and edited Blink produces four. The time cursor moves at the same speed on both rows.</desc>
+  <defs>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#41727b" opacity=".46"/>
+    </pattern>
+    <linearGradient id="bg" x2="1" y2=".4"><stop stop-color="#08121b"/><stop offset="1" stop-color="#103039"/></linearGradient>
+    <linearGradient id="fade"><stop stop-color="#47efce" stop-opacity="0"/><stop offset="1" stop-color="#47efce" stop-opacity=".16"/></linearGradient>
+    <clipPath id="chart"><rect x="681" y="100" width="432" height="166"/></clipPath>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#f3fafb}
+      .mono{font:17px monospace;letter-spacing:1px;fill:#a4bdc7}
+      .teal{fill:#48e8c9}.gold{fill:#ffc469}
+      .cursor{animation:sweep 2s linear 2 forwards}
+      @keyframes sweep{from{transform:translateX(0)}to{transform:translateX(432px)}}
+      @media(prefers-reduced-motion:reduce){.cursor{display:none}}
+    </style>
+  </defs>
+  <rect width="1200" height="360" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="360" rx="24" fill="url(#dots)"/>
+  <g fill="none" stroke="#2d827c" stroke-width="2" opacity=".65">
+    <path d="M370 0v26l22 22h100l43 43h81M406 0l26 26h86l39 39h59M438 360v-28l38-38h83l31-31h26M469 360l40-40h63l25-25h19"/>
+    <circle cx="616" cy="91" r="4"/><circle cx="616" cy="65" r="4"/><circle cx="616" cy="263" r="4"/><circle cx="616" cy="295" r="4"/>
+  </g>
+  <g transform="translate(54 57) scale(1.52)">
+    <path d="M34 11a17 17 0 1 0 0 26" stroke="#48e8c9" stroke-width="6" fill="none"/>
+    <path d="m18 31 8-15 6 8h10" stroke="#fff" stroke-width="4" fill="none" stroke-linejoin="round"/>
+    <g fill="#ffc469"><circle cx="18" cy="31" r="4"/><circle cx="42" cy="24" r="4"/></g>
+  </g>
+  <text x="144" y="112" font-size="60" font-weight="700" letter-spacing="-3">CircuitPilot</text>
+  <text x="60" y="186" font-size="36" font-weight="bold" letter-spacing="-1">The Arduino IDE copilot<tspan x="60" dy="43" class="teal">that shows its work.</tspan></text>
+  <text x="62" y="293" class="mono">READ  /  ASK  /  APPROVE  /  BUILD</text>
+  <rect x="645" y="38" width="506" height="284" rx="18" fill="#08151e" stroke="#2f525d" stroke-width="2"/>
+  <text x="681" y="78" class="mono">BLINK.INO   /   UART EVENTS</text>
+  <path d="M681 100v166m108-166v166m108-166v166m108-166v166m108-166v166" stroke="#27414a" stroke-dasharray="4 5"/>
+  <text x="702" y="129" class="mono teal">ORIGINAL · 1000 ms</text>
+  <text x="702" y="215" class="mono gold">EDITED · 500 ms</text>
+  <g fill="none" stroke-width="4" stroke-linejoin="round">
+    <path d="M681 166h18v-24h14v24h202v-24h14v24h184" stroke="#48e8c9"/>
+    <path d="M681 252h18v-24h14v24h94v-24h14v24h94v-24h14v24h94v-24h14v24h76" stroke="#ffc469"/>
+  </g>
+  <g clip-path="url(#chart)"><g class="cursor"><rect x="615" y="100" width="66" height="166" fill="url(#fade)"/><path d="M681 100v166" stroke="white" stroke-width="2"/></g></g>
+  <text x="681" y="296" class="mono">0 s</text><text x="881" y="296" class="mono">1 s</text><text x="1081" y="296" class="mono">2 s</text>
+</svg>

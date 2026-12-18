@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="26" viewBox="0 0 108 26" role="img" aria-label="CLI 1.6.0">
+  <rect width="108" height="26" rx="6" fill="#1b3241"/>
+  <path fill="#90ccff" d="M46 0H102q6 0 6 6v14q0 6-6 6H46z"/>
+  <g font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">
+    <text x="23" y="17" fill="#fff">CLI</text>
+    <text x="77" y="17" fill="#08151e">1.6.0</text>
+  </g>
+</svg>

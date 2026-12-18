@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="204" height="26" viewBox="0 0 204 26" role="img" aria-label="PREVIEW 0.1.0-alpha.1">
+  <rect width="204" height="26" rx="6" fill="#1b3241"/>
+  <path fill="#ffc469" d="M78 0H198q6 0 6 6v14q0 6-6 6H78z"/>
+  <g font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">
+    <text x="39" y="17" fill="#fff">PREVIEW</text>
+    <text x="141" y="17" fill="#08151e">0.1.0-alpha.1</text>
+  </g>
+</svg>

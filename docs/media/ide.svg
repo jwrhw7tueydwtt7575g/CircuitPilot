@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="26" viewBox="0 0 116 26" role="img" aria-label="IDE 2.3.11">
+  <rect width="116" height="26" rx="6" fill="#1b3241"/>
+  <path fill="#57e1cc" d="M46 0H110q6 0 6 6v14q0 6-6 6H46z"/>
+  <g font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">
+    <text x="23" y="17" fill="#fff">IDE</text>
+    <text x="81" y="17" fill="#08151e">2.3.11</text>
+  </g>
+</svg>
