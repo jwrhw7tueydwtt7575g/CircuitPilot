@@ -160,6 +160,15 @@ test.runIf(!!process.env.CP_SIM)(
       ["timeout", process.env.CP_SIM!, 5, "FAIL"],
       ["stop", process.env.CP_SIM!, 20000, "NOT_RUN"],
     ] as const) {
+      if (
+        name === "cycles" &&
+        (process.platform !== "linux" || process.arch !== "x64")
+      ) {
+        expect(() => new Simavr(exe).prepare(target, hex)).toThrow(
+          "UNSUPPORTED",
+        );
+        continue;
+      }
       const controller = new AbortController();
       let output = "";
       const result = await new Simavr(exe, ms).start(

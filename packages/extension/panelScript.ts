@@ -5,9 +5,24 @@ const el=id=>document.getElementById(id);
 const all=selector=>Array.from(document.querySelectorAll(selector));
 const button=action=>document.querySelector('[data-action="'+action+'"]');
 const task=document.querySelector('[name=task]');
+const ideErrors=document.querySelector('[name=ideerrors]');
+function pasteState(){
+ el("paste-state").textContent=ideErrors.value.trim()?"included":"optional";
+}
+ideErrors.addEventListener("input",pasteState);
+ideErrors.addEventListener("paste",event=>{
+ const pasted=event.clipboardData?.getData("text/plain")||"";
+ if(ideErrors.value.length-(ideErrors.selectionEnd-ideErrors.selectionStart)+pasted.length>ideErrors.maxLength){
+   event.preventDefault();
+   ideErrors.setCustomValidity("Paste at most "+ideErrors.maxLength+" characters of Arduino IDE errors.");
+   ideErrors.reportValidity();
+   ideErrors.setCustomValidity("");
+ }
+});
 let page="assistant", busy=false, resultPage=page;
 function send(action){
  const fields=Object.fromEntries(all('[name]').filter(x=>x.type!=='checkbox'||x.checked).map(x=>[x.name,x.value]));
+ if(!["ask","agent","debug"].includes(action))delete fields.ideerrors;
  if(action==="agent"||action==="debug")document.querySelector('[name=scanports]').checked=false;
  api.postMessage({action,fields});
 }
@@ -48,7 +63,7 @@ function start(next){
    el("details").open=false;
    el("raw").textContent="";
  }
- if(next==="clear"){el("connection").textContent="";el("review").hidden=true;}
+ if(next==="clear"){ideErrors.value="";pasteState();el("connection").textContent="";el("review").hidden=true;}
  if(["setapikey","forgetkey"].includes(next)){send(next);return}
  el("outputTitle").textContent=next==="ask"?"Answer":next==="read"?"Sketch":"Output";
  el("output").parentElement.classList.toggle("response",next==="ask");

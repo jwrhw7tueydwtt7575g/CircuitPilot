@@ -1,6 +1,9 @@
+import path from "node:path";
 import { test, expect } from "vitest";
 import { summary, pulses, Simavr, assertion } from "../packages/simulation";
-const sim = new Simavr("/usr/bin/simavr"),
+const sim = new Simavr(
+    path.resolve(process.platform === "win32" ? "simavr.exe" : "simavr"),
+  ),
   b = { file: "missing.ino.hex", digest: "x" };
 test("unsupported sim", () =>
   expect(() => sim.prepare("esp32", b)).toThrow("UNSUPPORTED"));

@@ -1,4 +1,6 @@
 import { redact } from "../providers";
+export const portKey = (port: string) =>
+  /^com\d+$/i.test(port) ? port.toUpperCase() : port;
 export function baud(source: string) {
   const rates = new Set(
     [
@@ -104,7 +106,7 @@ export async function verifyDevice(
   )
     return "BLOCKED";
   const expected = JSON.stringify(approval);
-  const port = approval.port;
+  const port = portKey(approval.port);
   if (leases.has(port)) return "BUSY";
   if (spent.has(approval)) return "BLOCKED";
   spent.add(approval);

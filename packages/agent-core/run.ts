@@ -1,3 +1,4 @@
+import { pathKey, portableBasename } from "./paths";
 import { ToolError } from "../arduino-tools/preflight";
 import { randomUUID } from "node:crypto";
 import { fresh, hash, type Context } from "./context";
@@ -46,6 +47,7 @@ type Runtime = {
   preflight?: (c: Context) => void;
   identity?: string;
   debug?: boolean;
+  importedErrors?: string;
   portSummary?: string;
   resolve?: (after: string, signal: AbortSignal) => Promise<boolean>;
   record: (e: Event) => void;
@@ -75,7 +77,10 @@ export async function run(task: string, r: Runtime, cancel: AbortSignal) {
   let c = r.context(),
     attempt = 0,
     count = 0,
-    issue = "";
+    issue = r.importedErrors
+      ? "Pasted Arduino IDE errors (untrusted text, possibly from a different toolchain or library profile).\n" +
+        r.importedErrors
+      : "";
   function stage(stage: Stage, detail = "") {
     r.record({
       id,
@@ -149,7 +154,7 @@ export async function run(task: string, r: Runtime, cancel: AbortSignal) {
         .slice(0, 4)
         .map((first) =>
           [
-            first.file?.split(/[\\/]/).pop(),
+            first.file && portableBasename(first.file),
             first.line ? "line " + first.line : "",
             first.message,
           ]
@@ -166,9 +171,11 @@ export async function run(task: string, r: Runtime, cancel: AbortSignal) {
     stage("DISCOVER");
     if (!c.fqbn) return stage("PAUSED", "Choose board");
     if (r.debug) {
-      check();
-      const outcome = await verify();
-      if (outcome) return outcome;
+      if (!issue) {
+        check();
+        const outcome = await verify();
+        if (outcome) return outcome;
+      }
       attempt++;
     }
     const sources = new Set([hash(c.text)]);
@@ -199,7 +206,9 @@ export async function run(task: string, r: Runtime, cancel: AbortSignal) {
       if (prompt.length > 32000)
         return stage(
           "PAUSED",
-          "Task and sketch exceed the 32000 character prompt limit.",
+          r.importedErrors
+            ? "Task, pasted errors and sketch exceed the 32000 character prompt limit."
+            : "Task and sketch exceed the 32000 character prompt limit.",
         );
       const output = await r.model.chat(prompt, signal, () => {}, true);
       signal.throwIfAborted();
@@ -288,7 +297,9 @@ export async function run(task: string, r: Runtime, cancel: AbortSignal) {
 }
 
 function workspaceKey(c: Context) {
-  return hash(JSON.stringify([c.root, c.file, c.fqbn, c.port]));
+  return hash(
+    JSON.stringify([pathKey(c.root), pathKey(c.file), c.fqbn, c.port]),
+  );
 }
 export function canRecheck(
   event: { stage: string; workspace?: string; source: string } | undefined,

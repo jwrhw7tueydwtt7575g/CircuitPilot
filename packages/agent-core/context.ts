@@ -1,5 +1,11 @@
 import { createHash } from "node:crypto";
-import { realpathSync, lstatSync } from "node:fs";
+import {
+  canonicalDirectory,
+  regularFile,
+  isDirectChild,
+  pathKey,
+  sameLocation,
+} from "./paths";
 import path from "node:path";
 export type Capability = "available" | "unsupported";
 export type Context = {
@@ -20,21 +26,23 @@ export type Patch = { before: Context; after: string };
 export const hash = (s: string | Buffer) =>
   createHash("sha256").update(s).digest("hex");
 export function scoped(root: string, file: string) {
+  const dir = canonicalDirectory(root);
+  const target = regularFile(file).file;
+  for (const value of [root, dir, file, target]) {
+    if (/secret|credential|password/i.test(value))
+      throw Error("Outside approved sketch files");
+  }
   if (
-    !path.isAbsolute(root) ||
-    realpathSync(root) !== root ||
-    path.dirname(file) !== root ||
-    !lstatSync(file).isFile() ||
-    realpathSync(file) !== file ||
-    !/^[-\w.]+\.(ino|cpp|h)$/.test(path.basename(file)) ||
-    /secret|credential|password/i.test(file.slice(root.length))
+    !isDirectChild(dir, target) ||
+    !/^[-\w.]+\.(ino|cpp|h)$/.test(pathKey(path.basename(target)))
   )
     throw Error("Outside approved sketch files");
+  return { root: dir, file: target };
 }
 export function fresh(a: Context, b: Context) {
   if (
-    a.root !== b.root ||
-    a.file !== b.file ||
+    !sameLocation(a.root, b.root) ||
+    !sameLocation(a.file, b.file) ||
     a.version !== b.version ||
     hash(a.text) !== hash(b.text) ||
     a.fqbn !== b.fqbn ||

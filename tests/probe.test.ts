@@ -4,7 +4,9 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 test("reject changed registry profile", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cp-"));
+  const dir = fs.mkdtempSync(
+    path.join(fs.realpathSync.native(os.tmpdir()), "cp-"),
+  );
   const f = profile(dir);
   fs.writeFileSync(
     f,

@@ -3,7 +3,13 @@ import { inventory, resolveLibrary } from "../arduino-tools/cli";
 import * as v from "vscode";
 import fs from "node:fs";
 import path from "node:path";
-import { Cli, dependencies, pins, type Tool } from "../arduino-tools/cli";
+import {
+  Cli,
+  cliExecutable,
+  dependencies,
+  pins,
+  type Tool,
+} from "../arduino-tools/cli";
 import type { Context } from "../agent-core/context";
 export function client(ctx: v.ExtensionContext) {
   const trusted = ctx.globalState.get<{ file: string; digest: string }>(
@@ -12,7 +18,9 @@ export function client(ctx: v.ExtensionContext) {
   if (!trusted?.file || !trusted.digest)
     throw Error("Use Choose CLI to verify a trusted executable first.");
   const dir = path.join(ctx.globalStorageUri.fsPath, "isolated");
-  fs.mkdirSync(dir, { recursive: true });
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  if (!fs.lstatSync(dir).isDirectory())
+    throw Error("Untrusted CLI profile directory");
   return new Cli(trusted.file, dir, trusted.digest);
 }
 export async function tools(
@@ -32,13 +40,13 @@ export async function tools(
     )?.[0];
     if (!file) return "Cancelled";
     signal.throwIfAborted();
-    const cli = new Cli(file.fsPath, ".");
-    if (!(await trust(file.fsPath, cli.digest, signal))) return "Declined";
+    const cli = cliExecutable(file.fsPath);
+    if (!(await trust(cli.file, cli.digest, signal))) return "Declined";
     await ctx.globalState.update("trustedCli", {
-      file: file.fsPath,
+      file: cli.file,
       digest: cli.digest,
     });
-    return "Trusted Arduino CLI · " + file.fsPath;
+    return "Trusted Arduino CLI · " + cli.file;
   }
   const cli = client(ctx);
   async function call(tool: Tool, input = "", approved = false) {

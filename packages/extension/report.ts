@@ -1,11 +1,11 @@
-import path from "node:path";
+import { portableBasename } from "../agent-core/paths";
 import type { build } from "../arduino-tools/build";
 import type { validate } from "../validation";
 
 export function buildReport(r: Awaited<ReturnType<typeof build>>) {
   const errors = r.diagnostics.map((d) =>
     [
-      d.file && path.basename(d.file),
+      d.file && portableBasename(d.file),
       d.line && "line " + d.line,
       d.severity,
       d.message,
@@ -15,7 +15,7 @@ export function buildReport(r: Awaited<ReturnType<typeof build>>) {
   );
   const firmware = r.binaries
     .filter((b) => /\.ino\.(bin|hex)$/.test(b.file))
-    .map((b) => path.basename(b.file));
+    .map((b) => portableBasename(b.file));
   return [
     r.target,
     ...errors,

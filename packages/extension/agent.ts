@@ -1,3 +1,4 @@
+import { ideErrors, errorActivity } from "./ideErrors";
 import { resolveDht } from "./dht";
 import { scanPorts } from "./ports";
 import { buildReport } from "./report";
@@ -22,6 +23,7 @@ export async function agent(
   debug = false,
   diagnostics?: (result: Awaited<ReturnType<typeof build>>) => void,
 ) {
+  const importedErrors = ideErrors(fields.ideerrors);
   const initial = host.context();
   if (host.editor?.document.isDirty) throw Error("Save before starting");
   preflight(initial);
@@ -47,7 +49,7 @@ export async function agent(
     show("devices", report.local);
   }
   const history = recovery(ctx.globalStorageUri.fsPath, initial.root);
-  let log = "";
+  let log = errorActivity(importedErrors);
   let before = initial;
   await run(
     debug
@@ -56,6 +58,7 @@ export async function agent(
     {
       context: () => host.context(),
       debug,
+      importedErrors,
       portSummary,
       model: {
         capabilities: { tools: false, stream: false, json: "prompt" },
@@ -64,6 +67,7 @@ export async function agent(
           model ??= await connection.connect(
             (debug ? "Compiler repair request" : "Task") +
               ", board target, filtered source and compiler errors" +
+              (importedErrors ? ", plus pasted Arduino IDE errors" : "") +
               (portSummary
                 ? ", plus this port summary (" + portSummary + ")"
                 : "") +
@@ -144,7 +148,10 @@ export async function agent(
             title +
               " · " +
               (e.stage === "COMPLETE"
-                ? "Finished. Build passed. No device was flashed."
+                ? "Finished. Build passed. No device was flashed." +
+                  (importedErrors
+                    ? " Only the local build was verified. Recheck in Arduino IDE, which may use a different toolchain or library profile."
+                    : "")
                 : label + " · " + e.detail),
           );
         show("activity", log);

@@ -51,7 +51,10 @@ small,.hint,.sub{color:var(--muted);font-size:12.5px;line-height:1.5}
 .composer{border-color:color-mix(in srgb,var(--accent) 49%,var(--line));overflow:hidden}
 .composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--tint)}
 textarea{display:block;width:100%;min-height:112px;resize:vertical;padding:14px;background:transparent;border:0;line-height:1.6;font-size:15px}
-textarea:focus-visible{outline:none}
+.composer textarea:focus-visible{outline:none}
+#ide-errors textarea{min-height:88px;font:12px/1.5 var(--vscode-editor-font-family,monospace);background:var(--soft);overflow-wrap:anywhere}
+#ide-errors textarea:focus-visible{outline-offset:-2px}
+#ide-errors .hint{margin:10px 14px}
 ::placeholder{color:var(--muted);opacity:.85}
 .composer .actions{margin:0 10px;padding:10px 0;border-top:1px solid var(--line)}
 .identity{font-size:12px;color:var(--muted);gap:6px;margin-right:auto}

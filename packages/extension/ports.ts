@@ -1,9 +1,12 @@
+import { portKey } from "../arduino-tools/serial";
 import { ports, type Cli } from "../arduino-tools/cli";
 import type { Context } from "../agent-core/context";
 
 export function portReport(raw: string, c: Pick<Context, "port" | "fqbn">) {
   const list = ports(raw);
-  const current = list.find((p) => p.address === c.port);
+  const current = list.find(
+    (p) => portKey(p.address) === portKey(c.port ?? ""),
+  );
   const matches = current?.choices.some(
     (b) => b.fqbn === c.fqbn?.split(":").slice(0, 3).join(":"),
   );
@@ -23,7 +26,7 @@ export function portReport(raw: string, c: Pick<Context, "port" | "fqbn">) {
     [
       p.address,
       p.protocol,
-      p.address === c.port ? "Selected" : "",
+      portKey(p.address) === portKey(c.port ?? "") ? "Selected" : "",
       p.choices.map((b) => b.name + " (" + b.fqbn + ")").join(", ") ||
         "Board unidentified",
     ]

@@ -1,4 +1,5 @@
-import { executableHash, verifyExecutable } from "./executable";
+import { canonicalDirectory, isInside } from "../agent-core/paths";
+import { trustedExecutable, verifyExecutable } from "./executable";
 import { ToolError, fqbn } from "./preflight";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -35,7 +36,7 @@ export function args(tool: Tool, input = "", approved = false) {
   } else if (tool === "getBoardDetails") fqbn.parse(input);
   else if (tool === "listMonitorSettings")
     z.string()
-      .regex(/^(COM\d+|\/dev\/tty[\w.-]+)$/)
+      .regex(/^(?:[Cc][Oo][Mm]\d+|\/dev\/(?:tty[\w.-]+|cu\.[\w.-]+))$/)
       .parse(input);
   else if (tool.startsWith("search")) term.parse(input);
   else if (input) throw Error("Unexpected input");
@@ -84,9 +85,13 @@ export function dependencies(
             : "unknown",
   }));
 }
-export function profile(dir: string) {
-  if (!path.isAbsolute(dir) || fs.realpathSync(dir) !== dir)
-    throw Error("Use canonical profile");
+export function profile(value: string) {
+  const dir = canonicalDirectory(value);
+  for (const name of ["data", "downloads", "sketchbook"]) {
+    const child = fs.lstatSync(path.join(dir, name), { throwIfNoEntry: false });
+    if (child && !child.isDirectory())
+      throw Error("Untrusted profile directory");
+  }
   const config = path.join(dir, "arduino-cli.yaml");
   const expected = JSON.stringify({
     directories: {
@@ -97,7 +102,7 @@ export function profile(dir: string) {
     board_manager: { additional_urls: [] },
   });
   if (!fs.existsSync(config))
-    fs.writeFileSync(config, expected, { flag: "wx" });
+    fs.writeFileSync(config, expected, { flag: "wx", mode: 0o600 });
   if (
     !fs.lstatSync(config).isFile() ||
     fs.readFileSync(config, "utf8") !== expected
@@ -105,7 +110,24 @@ export function profile(dir: string) {
     throw Error("Untrusted profile");
   return config;
 }
+export function cliEnvironment(input: NodeJS.ProcessEnv = process.env) {
+  const allowed =
+    /^(?:PATH|HOME|USER|LANG|TMPDIR|TEMP|TMP|SystemRoot|SystemDrive|WINDIR|COMSPEC|PATHEXT|USERPROFILE|APPDATA|LOCALAPPDATA|ProgramFiles|ProgramFiles\(x86\)|ProgramW6432|ProgramData|NUMBER_OF_PROCESSORS|PROCESSOR_ARCHITECTURE|PROCESSOR_ARCHITEW6432|HOMEDRIVE|HOMEPATH)$/i;
+  return Object.fromEntries(
+    Object.entries(input).filter(([key]) => allowed.test(key)),
+  );
+}
+
+export function cliExecutable(value: string) {
+  const result = trustedExecutable(value);
+  if (!/^arduino-cli(?:\.exe)?$/i.test(path.basename(result.file)))
+    throw new ToolError("Select trusted Arduino CLI");
+  return result;
+}
+
 export class Cli {
+  readonly exe: string;
+  readonly dir: string;
   readonly digest: string;
   compile(
     target: string,
@@ -115,26 +137,21 @@ export class Cli {
     emit?: (s: string) => void,
   ) {
     fqbn.parse(target);
+    sketch = canonicalDirectory(sketch);
+    build = canonicalDirectory(build);
     for (const dir of [sketch, build])
-      if (!fs.realpathSync(dir).startsWith(this.dir + path.sep))
-        throw Error("Outside build root");
+      if (!isInside(this.dir, dir)) throw Error("Outside build root");
     return this.execute(
       ["compile", "--fqbn", target, "--build-path", build, sketch],
       signal,
       emit,
     );
   }
-  constructor(
-    readonly exe: string,
-    readonly dir: string,
-    expected?: string,
-  ) {
-    if (
-      !path.isAbsolute(exe) ||
-      !/^arduino-cli(\.exe)?$/.test(path.basename(exe))
-    )
-      throw new ToolError("Select trusted Arduino CLI");
-    this.digest = executableHash(exe);
+  constructor(exe: string, dir: string, expected?: string) {
+    const selected = cliExecutable(exe);
+    this.exe = selected.file;
+    this.digest = selected.digest;
+    this.dir = canonicalDirectory(dir);
     if (expected !== undefined && expected !== this.digest)
       throw new ToolError(
         "Arduino CLI changed. Verify it and use Choose CLI again.",
@@ -149,7 +166,7 @@ export class Cli {
     emit?: (s: string) => void,
   ) {
     signal.throwIfAborted();
-    verifyExecutable(this.exe, this.digest);
+    const executable = verifyExecutable(this.exe, this.digest);
     const config = profile(this.dir);
     const lock = path.join(this.dir, "busy");
     try {
@@ -167,17 +184,13 @@ export class Cli {
         out: string;
         err: string;
       }>((resolve, reject) => {
-        const env = Object.fromEntries(
-          Object.entries(process.env).filter(([k]) =>
-            /^(PATH|HOME|TEMP|TMP|SystemRoot|USERPROFILE|LANG)$/i.test(k),
-          ),
-        );
         const child = spawn(
-          this.exe,
+          executable,
           [...argv, "--config-file", config, "--json"],
           {
             cwd: this.dir,
-            env,
+            env: cliEnvironment(),
+            windowsHide: true,
             shell: false,
             stdio: ["ignore", "pipe", "pipe"],
           },

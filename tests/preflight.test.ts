@@ -9,7 +9,9 @@ import { hash } from "../packages/agent-core/context";
 import { diagnose, parse } from "../packages/arduino-tools/build";
 
 test("preflight rejects auxiliary source and side inputs before compiling", () => {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "cp-preflight-"));
+  const temp = fs.mkdtempSync(
+    path.join(fs.realpathSync.native(os.tmpdir()), "cp-preflight-"),
+  );
   try {
     const root = path.join(temp, "Blink");
     fs.mkdirSync(root);
@@ -58,7 +60,9 @@ test("preflight rejects auxiliary source and side inputs before compiling", () =
   }
 });
 test("managed retention caps completed jobs and protects unrelated and active directories", () => {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "cp-retain-"));
+  const temp = fs.mkdtempSync(
+    path.join(fs.realpathSync.native(os.tmpdir()), "cp-retain-"),
+  );
   try {
     const other = fs.mkdtempSync(path.join(temp, "run-"));
     fs.writeFileSync(path.join(other, "evidence"), "preserve");
@@ -111,7 +115,9 @@ test("compiler fingerprints distinguish locations and ignore random build roots"
   ]);
 });
 test("CLI trust expires on replacement and busy locks have an actionable error", async () => {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "cp-cli-"));
+  const temp = fs.mkdtempSync(
+    path.join(fs.realpathSync.native(os.tmpdir()), "cp-cli-"),
+  );
   try {
     const file = path.join(temp, "arduino-cli");
     fs.writeFileSync(file, "placeholder", { mode: 0o700 });

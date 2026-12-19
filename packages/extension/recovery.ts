@@ -3,6 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import {
+  canonicalDirectory,
+  pathKey,
+  requireAbsolute,
+} from "../agent-core/paths";
 import { hash } from "../agent-core/context";
 import type { Event } from "../agent-core/run";
 
@@ -25,12 +30,14 @@ const state = z.object({
 });
 
 export function recovery(dir: string, root: string) {
+  requireAbsolute(dir);
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-  if (fs.realpathSync(dir) !== dir) throw Error("Untrusted recovery directory");
-  const file = path.join(dir, "history-" + hash(root) + ".json");
+  dir = canonicalDirectory(dir);
+  const identity = path.isAbsolute(root) ? canonicalDirectory(root) : root;
+  const file = path.join(dir, "history-" + hash(pathKey(identity)) + ".json");
   function read() {
-    if (!fs.existsSync(file)) return state.parse({});
-    const stat = fs.lstatSync(file);
+    const stat = fs.lstatSync(file, { throwIfNoEntry: false });
+    if (!stat) return state.parse({});
     if (!stat.isFile() || stat.size > 65536)
       throw Error("Invalid recovery file");
     return state.parse(JSON.parse(fs.readFileSync(file, "utf8")));
@@ -41,7 +48,34 @@ export function recovery(dir: string, root: string) {
       flag: "wx",
       mode: 0o600,
     });
-    fs.renameSync(tmp, file);
+    try {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          fs.renameSync(tmp, file);
+          return;
+        } catch (error) {
+          if (
+            process.platform !== "win32" ||
+            attempt >= 3 ||
+            !(
+              error instanceof Error &&
+              "code" in error &&
+              (error.code === "EPERM" || error.code === "EBUSY")
+            )
+          )
+            throw error;
+          // Synchronous store. Give a transient file lock at most 70 ms in total.
+          Atomics.wait(
+            new Int32Array(new SharedArrayBuffer(4)),
+            0,
+            0,
+            10 << attempt,
+          );
+        }
+      }
+    } finally {
+      fs.rmSync(tmp, { force: true });
+    }
   }
   return {
     read,

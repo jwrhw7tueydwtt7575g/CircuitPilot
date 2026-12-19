@@ -118,7 +118,7 @@
         <div class="wrap hero">
           <div class="pitch">
             <a href="#whats-new" class="eyebrow"
-              ><i></i>New in this preview <span>Debug</span> ↗</a
+              ><i></i>New in this preview <span>OS fixes</span> ↗</a
             >
             <h1>
               The Arduino IDE<br />copilot that<br /><em>shows its work.</em>
@@ -143,8 +143,8 @@
               >
             </div>
             <a class="filemeta" href="#download"
-              >0.1.0-alpha.1 <span>·</span> 158,001 bytes <span>·</span> SHA-256
-              6c87…dbf3b</a
+              >0.1.0-alpha.1 <span>·</span> 160,583 bytes <span>·</span> SHA-256
+              067f…8ccbc</a
             >
           </div>
           <div
@@ -255,6 +255,25 @@
       <section id="whats-new" class="wrap">
         <div class="label" id="features">01 / Release highlights</div>
         <h2>What’s new in this <em>preview.</em></h2>
+        <div class="platforms" id="platforms">
+          <div class="platform-lead">
+            <h3>Follow the error back to your sketch.</h3>
+            <p>Compiler messages now find the right tab even when a path mixes slashes. Moving a build to a new temporary folder no longer makes the same error look new.</p>
+          </div>
+          <article>
+            <strong>Linux</strong><small>Ubuntu verified</small>
+            <p>Build and Debug passed in Arduino IDE 2.3.11 on Ubuntu 24.04.5. The Uno timing probe requires Linux x86_64.</p>
+          </article>
+          <article>
+            <strong>Windows</strong><small>Native tests pending</small>
+            <p>Drive-letter case, folder junctions and short paths resolve to the same sketch. Port checks match COM3 and com3.</p>
+          </article>
+          <article>
+            <strong>macOS</strong><small>Native tests pending</small>
+            <p>Folders under <code>/var</code> resolve through <code>/private/var</code>. Port checks recognize both <code>cu.*</code> and <code>tty.*</code> devices.</p>
+          </article>
+          <a class="textlink" href="#install">Check the setup for your OS ↓</a>
+        </div>
         <div class="cards">
           <article class="wide">
             <div class="mini tabs-mini" aria-hidden="true">
@@ -304,7 +323,7 @@
             <div class="metric">401 <span>→</span> 205 ms</div>
             <h3>Faster library checks</h3>
             <p>
-              Median time for the local DHT check over seven runs per version.
+              Earlier Ubuntu preview, seven local DHT checks per version (median).
               One inventory request now covers both libraries, with a refresh
               after each install.
             </p>
@@ -586,26 +605,32 @@
       </section>
       <section class="wrap split guide" id="install">
         <div>
-          <div class="label">05 / Linux setup</div>
+          <div class="label">05 / Setup by platform</div>
           <h2>Install the<br /><em>preview.</em></h2>
           <p>
-            Use a disposable Ubuntu profile with Arduino IDE 2.3.11, a trusted
-            arduino-cli 1.6.0 and a Command Code key for model tasks. Simulation
-            requires a separate simavr or uno-cycles executable.
+            Use a disposable profile with Arduino IDE 2.3.11, a trusted
+            arduino-cli 1.6.0 and a Command Code key for model tasks. Ubuntu is verified. Windows and macOS still need native testing. On Windows select <code>arduino-cli.exe</code>.
           </p>
           <a class="textlink" href="#download">Get the verified archive ↓</a>
         </div>
         <ol>
           <li>
             <h3>Verify the download</h3>
-            Check for 158,001 bytes. Run this in the download directory and look
+            Check for 160,583 bytes. On Linux run this in the download directory and look
             for OK. Stop if the digest differs.<!-- prettier-ignore -->
-            <div class="copy"><code>echo "6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b  circuitpilot-0.1.0-alpha.1.vsix" | sha256sum -c -</code></div>
+            <div class="copy"><code>echo "067fad5bc23faf390c6c4c457fd3bfea5f5220c13a8441572114285fd488ccbc  circuitpilot-0.1.0-alpha.1.vsix" | sha256sum -c -</code></div>
+            On macOS or Windows, compare the full result with the <a href="#download">published SHA-256 below</a>.
+            <h4>macOS · Terminal</h4>
+            <!-- prettier-ignore -->
+            <div class="copy"><code>shasum -a 256 circuitpilot-0.1.0-alpha.1.vsix</code></div>
+            <h4>Windows · PowerShell</h4>
+            <!-- prettier-ignore -->
+            <div class="copy"><code>Get-FileHash .\circuitpilot-0.1.0-alpha.1.vsix -Algorithm SHA256</code></div>
           </li>
           <li>
             <h3>Copy the plugin with the IDE closed</h3>
             Confirm the plugin directory in the IDE startup log. For updates,
-            first move both paths in step 7 aside.
+            first move the matching plugin and cache aside. On Windows and macOS, copy the file as <code>circuitpilot.vsix</code> only into the user plugin folder confirmed by the log. The command below is for Ubuntu.
             <!-- prettier-ignore -->
             <div class="copy"><code>mkdir -p ~/.arduinoIDE/plugins &amp;&amp; cp -i circuitpilot-0.1.0-alpha.1.vsix ~/.arduinoIDE/plugins/circuitpilot.vsix</code></div>
           </li>
@@ -614,7 +639,7 @@
             Save <a href="#blink-sketch">the tour’s Blink sketch</a> as
             <code>Blink/Blink.ino</code> in its own folder. This version prints
             PULSE for the simulator. Leave out all other build inputs. Restart
-            the IDE. Press <kbd>Ctrl+Shift+P</kbd> and run
+            the IDE. Open the command palette (<kbd>Ctrl+Shift+P</kbd> on Ubuntu) and run
             <b>CircuitPilot: Hello World</b>, then <b>CircuitPilot: Open</b>. If
             either is missing, check the plugin loader logs.
           </li>
@@ -641,13 +666,12 @@
             <code>Serial.println("PULSE")</code> once per loop at 9600 baud,
             save and run Debug. Skip port discovery unless you want a one-run
             check. A clean compile finishes locally. In Build, choose Simulate
-            and independently verify the simulator path and SHA-256. Use simavr
-            for three PULSE lines or uno-cycles for 1000 ± 25 ms. Leave external
+            and independently verify the simulator path and SHA-256. Use external simavr (simavr.exe on Windows) for three PULSE lines. Only Linux x86_64 supports uno-cycles for 1000 ± 25 ms. Leave external
             components unselected.
           </li>
           <li>
             <h3>Update, roll back or remove</h3>
-            Close the IDE. Move aside only
+            Close the IDE. Use the plugin and cache locations from your startup log. On Ubuntu move aside only
             <code>~/.arduinoIDE/plugins/circuitpilot.vsix</code> and
             <code>~/.arduinoIDE/deployedPlugins/circuitpilot</code>. Copy a
             verified replacement or restore the earlier VSIX for rollback. Leave
@@ -713,8 +737,8 @@
         <div class="label">07 / Verified status</div>
         <h2>What passed, and where.</h2>
         <p>
-          Public preview · Ubuntu 24.04.5 · 158,001 bytes · SHA-256
-          6c87ef0f…dbf3b
+          Portability preview · Ubuntu 24.04.5 · 160,583 bytes · SHA-256
+          067fad5b…8ccbc
         </p>
         <p>
           Earlier builds also used 0.1.0-alpha.1. Verify the byte count and full
@@ -733,7 +757,7 @@
               <th scope="row">Automated gate</th>
               <td><span class="badge PASS">PASS</span></td>
               <td>
-                121 tests passed, 2 legacy Ollama cases skipped. Typecheck,
+                136 tests passed, 2 legacy Ollama cases skipped. Typecheck,
                 lint, build, packaging and archive inspection passed.
               </td>
             </tr>
@@ -760,12 +784,17 @@
               </td>
             </tr>
             <tr>
-              <th scope="row">DHT library check</th>
+              <th scope="row">Portability checks</th>
+              <td><span class="badge PASS">PASS</span></td>
+              <td>42 focused tests on Linux, included in the gate. Verified the Windows x64 and macOS ARM64 CLI download checksums and executable names. Native execution is pending.</td>
+            </tr>
+            <tr>
+              <th scope="row">DHT library check · earlier preview</th>
               <td><span class="badge PASS">PASS</span></td>
               <td>
                 401 ms → 205 ms median. Seven runs per version with both
                 libraries installed in the same isolated Arduino CLI profile.
-                Library checks only.
+                Library checks only. Timing was not repeated on this archive.
               </td>
             </tr>
             <tr>
@@ -801,23 +830,23 @@
           <div class="label">08 / Local evaluation</div>
           <h2>Download CircuitPilot</h2>
           <p>
-            0.1.0-alpha.1 · 158,001 bytes · Placeholder publisher
+            0.1.0-alpha.1 · 160,583 bytes · Placeholder publisher
             <code>local-preview</code><br />Arduino IDE 2.3.11 on Ubuntu ·
-            Arduino CLI 1.6.0
+            Arduino CLI 1.6.0<br /><a href="#platforms">Windows and macOS · native tests pending</a>
           </p>
           <a
             class="btn"
             href="downloads/circuitpilot-0.1.0-alpha.1.vsix"
             download
             ><svg aria-hidden="true"><use href="#download-icon" /></svg>
-            Download VSIX · 158 KB</a
+            Download VSIX · 161 KB</a
           >
           <h3>SHA-256</h3>
           <!-- prettier-ignore -->
-          <div class="copy"><code>6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b</code></div>
-          <h3>Verify checksum</h3>
+          <div class="copy"><code>067fad5bc23faf390c6c4c457fd3bfea5f5220c13a8441572114285fd488ccbc</code></div>
+          <h3>Verify checksum on Linux</h3><a href="#install">macOS and Windows commands ↑</a>
           <!-- prettier-ignore -->
-          <div class="copy"><code>echo "6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b  circuitpilot-0.1.0-alpha.1.vsix" | sha256sum -c -</code></div>
+          <div class="copy"><code>echo "067fad5bc23faf390c6c4c457fd3bfea5f5220c13a8441572114285fd488ccbc  circuitpilot-0.1.0-alpha.1.vsix" | sha256sum -c -</code></div>
           <p class="notice">
             Preview build · license, publisher and repository decisions
             pending<br />Independent project. Not affiliated with or endorsed by
@@ -834,12 +863,7 @@
           <details>
             <summary>What changed from the earlier preview?</summary>
             <p>
-              Four views replace the earlier panel layout. The preview adds
-              compiler-first Debug, optional one-run port checks, faster local
-              DHT checks and a verified build result. Compact patches match CRLF
-              line endings. The panel updates less often during builds and keeps
-              raw compiler JSON out of the running feed. Use the checksum to
-              distinguish builds.
+              This build improves Windows compiler paths, macOS folder aliases and history recovery. Directory aliases can point to a sketch folder, but the main file must still be a regular file directly inside it. Both previews use the same version label. Check the byte count and SHA-256 before installing.
             </p>
           </details>
           <details>
@@ -884,7 +908,7 @@
             <summary>Which IDE and operating system were tested?</summary>
             <p>
               Arduino IDE 2.3.11 on Ubuntu 24.04.5 Linux. Windows and macOS
-              remain untested.
+              have automated checks for path handling on Linux. Native CLI, IDE and hosted CI runs are still pending.
             </p>
           </details>
           <details>
@@ -982,7 +1006,7 @@
         </p>
         <small
           >0.1.0-alpha.1 · SHA-256
-          6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b</small
+          067fad5bc23faf390c6c4c457fd3bfea5f5220c13a8441572114285fd488ccbc</small
         >
       </div>
     </footer>

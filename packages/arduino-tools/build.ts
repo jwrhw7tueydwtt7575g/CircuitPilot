@@ -1,22 +1,66 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { pathKey, relativeChild } from "../agent-core/paths";
 import { hash, type Context } from "../agent-core/context";
 import { preflight } from "./preflight";
 import { retain } from "./retention";
 import type { Cli } from "./cli";
-export function diagnose(line: string, job?: string) {
-  const m = line.match(
-    /^(.+?):(\d+)(?::\d+)?:\s*(fatal error|error|warning):\s*(.*)/,
+// Compiler output may use Windows syntax even when parsed on another OS.
+// Normalize only location data. Case in C++ identifiers remains significant.
+function stableLocation(
+  file: string | undefined,
+  job: string | undefined,
+  message: string,
+) {
+  const windows = [file, job].some(
+    (value) => value && /^(?:[a-z]:[\\/]|[\\/]{2})/i.test(value),
   );
-  const msg = m?.[4] ?? line;
-  const file = m?.[1];
-  const stableFile =
-    file && job && file.startsWith(job + path.sep)
-      ? path.relative(job, file)
-      : file;
+  const platform = windows
+    ? "win32"
+    : process.platform === "darwin"
+      ? "darwin"
+      : "linux";
+  const key = (value: string) => pathKey(value, platform).replaceAll("\\", "/");
+  let location = file && key(file);
+  if (job) {
+    if (file)
+      location =
+        relativeChild(job, file, platform)?.replaceAll("\\", "/") ?? location;
+    const root = key(job)
+      .replace(/\/$/, "")
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const separator = windows ? "[\\\\/]" : "/";
+    const matcher = new RegExp(
+      "(?<![\\w.\\\\/-])" +
+        root.replaceAll("/", separator) +
+        "(?=" +
+        separator +
+        "|$|[\\s:,'\"])((?:" +
+        separator +
+        "[\\w+.-]+)*)",
+      platform === "linux" ? "g" : "gi",
+    );
+    message = message.replace(
+      matcher,
+      (_, suffix: string) =>
+        "<build>" +
+        (platform === "linux"
+          ? suffix
+          : suffix.replaceAll("\\", "/").toLowerCase()),
+    );
+  }
+  return [location, message];
+}
+export function diagnose(line: string, job?: string) {
+  line = line.replace(/\r$/, "");
+  const m = line.match(
+    /^(.+?):(\d+)(?::(\d+))?:\s*(fatal error|error|warning):\s*(.*)/,
+  );
+  const msg = m?.[5] ?? line;
+  const [stableFile, stableMessage] = stableLocation(m?.[1], job, msg);
   const severity =
-    m?.[3] ?? (/^(?:.*?:\s*)?warning\b/i.test(line) ? "warning" : "error");
+    m?.[4] ?? (/^(?:.*?:\s*)?warning\b/i.test(line) ? "warning" : "error");
   const category = /\.h: No such file|file not found/i.test(msg)
     ? "missing header"
     : /platform|architecture|fqbn/i.test(msg)
@@ -40,7 +84,8 @@ export function diagnose(line: string, job?: string) {
         severity,
         stableFile,
         m?.[2],
-        job ? msg.replaceAll(job, "<build>") : msg,
+        m?.[3],
+        stableMessage,
       ]),
     ),
     retryable: false,

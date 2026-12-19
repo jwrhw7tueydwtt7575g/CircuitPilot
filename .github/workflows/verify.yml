@@ -5,6 +5,7 @@ permissions:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-24.04, macos-15, windows-2025]
     runs-on: ${{ matrix.os }}
@@ -16,20 +17,18 @@ jobs:
           node-version: 24.21.0
       - run: npm ci
       - run: npm run verify
-      - shell: bash
-        run: |
-          node scripts/inspect.mjs
-          sha256sum artifacts/circuitpilot.vsix || shasum -a 256 artifacts/circuitpilot.vsix
+      - run: node scripts/inspect.mjs --write-checksum
+      - run: node scripts/inspect.mjs --check
       - if: runner.os == 'Linux'
         shell: bash
         run: |
-          curl -fLsS --retry 2 https://github.com/arduino/arduino-ide/releases/download/2.3.11/arduino-ide_2.3.11_Linux_64bit.zip -o artifacts/ide.zip
+          curl -fLsS --max-time 180 --retry 2 https://github.com/arduino/arduino-ide/releases/download/2.3.11/arduino-ide_2.3.11_Linux_64bit.zip -o artifacts/ide.zip
           sh scripts/probe.sh
-          export CP_CLI="$PWD/artifacts/arduino-cli" CP_PROFILE="$PWD/artifacts/profile"
-          mkdir "$CP_PROFILE"
-          node_modules/.bin/esbuild packages/arduino-tools/cli.ts --bundle --platform=node --format=esm --outfile=artifacts/cli-profile.mjs
-          node --input-type=module -e 'import {profile} from "./artifacts/cli-profile.mjs";profile(process.env.CP_PROFILE)'
-          "$CP_CLI" core update-index --config-file "$CP_PROFILE/arduino-cli.yaml"
-          "$CP_CLI" core install arduino:avr@1.8.6 --config-file "$CP_PROFILE/arduino-cli.yaml"
-          "$CP_CLI" core install arduino:esp32@2.0.18-arduino.5 --config-file "$CP_PROFILE/arduino-cli.yaml"
-          CP_ESP=1 npm run verify:cli
+      - name: Verify Arduino CLI 1.6.0, install pinned cores and check discovery
+        timeout-minutes: 12
+        run: npm run ci:cli
+      - if: runner.os == 'Linux'
+        shell: bash
+        run: CP_ESP=1 npm run verify:cli
+      - if: runner.os != 'Linux'
+        run: npm run verify:cli

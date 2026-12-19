@@ -22,10 +22,8 @@ export class ArduinoIDEAdapter implements HostAdapter {
     const root =
       this.api?.sketchPath ?? v.workspace.getWorkspaceFolder(d.uri)?.uri.fsPath;
     if (!root) throw Error("No approved sketch");
-    scoped(root, d.fileName);
     return {
-      root,
-      file: d.fileName,
+      ...scoped(root, d.fileName),
       text: d.getText(),
       version: d.version,
       fqbn: this.api?.fqbn,

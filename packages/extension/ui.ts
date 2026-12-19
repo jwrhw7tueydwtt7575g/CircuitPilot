@@ -1,3 +1,4 @@
+import { MAX_IDE_ERRORS } from "./ideErrors";
 import { panelStyle } from "./panelStyle";
 import { panelScript } from "./panelScript";
 import { z } from "zod";
@@ -92,7 +93,7 @@ export function html() {
   const n = randomBytes(20).toString("hex");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${n}'; script-src 'nonce-${n}'"><style nonce="${n}">${panelStyle}</style></head>
 <body><main>
-<header><div class="brand">${icon("logo")}CircuitPilot</div><span class="status" role="status" id="progress">Idle</span><button class="quiet" data-action="clear" title="Clear results and pending comment">${icon("clear")}Clear</button><button id="stop" data-action="stop" hidden>${icon("stop")}Stop</button></header>
+<header><div class="brand">${icon("logo")}CircuitPilot</div><span class="status" role="status" id="progress">Idle</span><button class="quiet" data-action="clear" title="Clear results, pasted errors and pending comment">${icon("clear")}Clear</button><button id="stop" data-action="stop" hidden>${icon("stop")}Stop</button></header>
 <div class="meta"><span>${icon("file")}<b id="info">Select a sketch</b></span><span>${icon("chip")}<b id="board">No board selected</b></span><span>${icon("plug")}<b id="port">No port</b></span></div>
 <nav aria-label="CircuitPilot tools">${pages.map(([id, title, i]) => '<button data-page="' + id + '" aria-controls="' + id + '" aria-pressed="' + (id === "assistant") + '">' + icon(i) + title + "</button>").join("")}</nav>
 <section id="assistant" class="page">
@@ -100,9 +101,13 @@ export function html() {
 <div class="composer"><textarea name="task" aria-label="Task" placeholder="Ask about your sketch or describe a change…" maxlength="32000" spellcheck="false"></textarea>
 <div class="actions"><span class="identity" title="Command Code · deepseek/deepseek-v4-flash">${icon("spark")}DeepSeek V4 Flash</span>
 <button data-action="ask" title="Ask a question without editing · Ctrl + Enter">Ask${icon("send")}</button>
-<button data-action="debug" title="Compile first and propose fixes only for compiler errors">Debug</button>
+<button data-action="debug" title="Repair pasted compiler errors or compile the saved sketch first">Debug</button>
 <button class="primary" data-action="agent" title="Review changes before saving and building">${icon("spark")}Agent</button></div></div>
-<p class="hint">Ask for advice. Debug checks the saved sketch. Agent proposes changes and compiles.</p>
+<p class="hint">Ask for advice. Debug starts with pasted errors or compiles first. Agent proposes changes and compiles.</p>
+<details class="box" id="ide-errors"><summary>Arduino IDE errors<span id="paste-state">optional</span></summary>
+<textarea name="ideerrors" aria-label="Arduino IDE errors" aria-describedby="error-hint" maxlength="${MAX_IDE_ERRORS}" autocomplete="off" spellcheck="false" placeholder="Paste compiler errors copied from Arduino IDE’s Output panel…"></textarea>
+<p class="hint" id="error-hint">Use with Ask, Debug or Agent. Up to ${MAX_IDE_ERRORS} characters. We treat this text as untrusted, mask recognized secrets and send it only with your approval. Check for sensitive data first. Clear removes the paste.</p>
+</details>
 <label class="portCheck"><input type="checkbox" name="scanports" value="yes">Check ports on the next Agent or Debug run</label>
 <div class="tools"><button class="quiet" data-action="read">${icon("code")}Read</button><button class="quiet" data-action="previewcomment">Preview comment</button><button class="quiet" data-action="undo" hidden>${icon("undo")}Undo</button></div>
 </section>
@@ -111,7 +116,7 @@ export function html() {
 <div class="actions"><button class="primary" data-action="build">${icon("terminal")}Build</button><button data-action="simulate">Simulate</button></div>
 <div class="box"><div class="row"><div><b>Boards and libraries</b><span class="sub">Scan for devices, review includes or install a pinned package.</span></div>
 <div class="actions"><button data-action="scan">Scan</button><button data-action="dependencies">Dependencies</button><button data-action="install">Install</button></div></div></div>
-<p class="hint">Uno simulation checks three PULSE messages. Choose uno-cycles for timing. Upload and serial monitoring are disabled.</p>
+<p class="hint">Optional Uno simulation needs external simavr for three PULSE messages. The uno-cycles timing probe requires Linux x86_64. Upload and serial monitoring are disabled.</p>
 </section>
 <section id="hardware" class="page" hidden>
 <h1>Check wiring</h1><p class="hint">Uno R3 · A000066 only. Confirm wiring, resistors, voltage and ground with power off.</p>

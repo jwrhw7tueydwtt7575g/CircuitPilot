@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 const file = "circuitpilot-0.1.0-alpha.1.vsix";
 const digest =
-  "6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b";
-const size = 158001;
+  "067fad5bc23faf390c6c4c457fd3bfea5f5220c13a8441572114285fd488ccbc";
+const size = 160583;
 const read = (name) => readFileSync(name, "utf8");
 const html = read("index.html");
 const css = read("styles.css");
@@ -19,6 +19,7 @@ for (const id of [
   "main",
   "features",
   "whats-new",
+  "platforms",
   "modes",
   "tour",
   "how-it-works",
@@ -57,11 +58,15 @@ for (const phrase of [
   "No change proposed for the compiler error.",
   "Selected board is a candidate on the selected port.",
   "401 ms → 205 ms",
-  "121 tests passed",
+  "136 tests passed",
+  "42 focused tests on Linux",
+  "Native tests pending",
+  "Get-FileHash .\\" + file + " -Algorithm SHA256",
+  "shasum -a 256 " + file,
   "147,175-byte",
 ])
   assert(html.replace(/\s+/g, " ").includes(phrase), phrase);
-assert.doesNotMatch(html, /9b1271|149,?867|107 (?:tests|passed)/);
+assert.doesNotMatch(html, /6c87ef0f|158,?001|121 tests passed|9b1271|149,?867|107 (?:tests|passed)/);
 console.log("PASS sections and", targets.size, "distinct references");
 assert(targets.has("assets/blink.jpg") && targets.has("assets/blink.webm"));
 assert.equal(readFileSync("assets/blink.webm").readUInt32BE(0), 0x1a45dfa3);

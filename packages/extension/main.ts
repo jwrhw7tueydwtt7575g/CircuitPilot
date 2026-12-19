@@ -1,18 +1,18 @@
+import { matchesDiagnostic } from "../agent-core/paths";
 import { buildReport, wiringReport } from "./report";
 import { stripVTControlCharacters } from "node:util";
 import path from "node:path";
-import { executableHash } from "../arduino-tools/executable";
+import { trustedExecutable } from "../arduino-tools/executable";
 import { recovery } from "./recovery";
 import { canRecheck } from "../agent-core/run";
-import { model as modelId } from "../providers/commandcode";
-import { Simavr } from "../simulation";
+import { Simavr, simulationSetup, simulatorKind } from "../simulation";
 import { validate, lookup } from "../validation";
 import { agent } from "./agent";
 import { build } from "../arduino-tools/build";
 import { client, trust } from "./tools";
 import { fresh } from "../agent-core/context";
 import { tools } from "./tools";
-import { Connection, promptText } from "./provider";
+import { Connection, askRequest } from "./provider";
 import * as v from "vscode";
 import type { ArduinoContext } from "vscode-arduino-api";
 import { ArduinoIDEAdapter } from "../ide-adapters/host";
@@ -218,19 +218,25 @@ export async function activate(ctx: v.ExtensionContext) {
             const file = (
               await v.window.showOpenDialog({
                 canSelectMany: false,
-                openLabel: "Trust simavr or uno-cycles for PULSE test",
+                title:
+                  "Select an external simavr executable. uno-cycles requires Linux x86_64.",
+                openLabel: "Select simulator",
               })
             )?.[0];
-            if (!file) return;
-            const digest = executableHash(file.fsPath);
-            if (!(await trust(file.fsPath, digest, controller.signal))) return;
+            if (!file) {
+              show("notice", simulationSetup);
+              return;
+            }
+            const { file: executable, digest } = trustedExecutable(file.fsPath);
+            simulatorKind(executable);
+            if (!(await trust(executable, digest, controller.signal))) return;
             fresh(c, host.context());
             const r = await build(cli, c, controller.signal);
             fresh(c, host.context());
             const hex = r.binaries.find((b) => b.file.endsWith(".ino.hex"));
             if (!hex || r.status !== "BUILD_PASSED")
               throw Error(r.log || "No firmware");
-            const simulator = new Simavr(file.fsPath, 20000, digest);
+            const simulator = new Simavr(executable, 20000, digest);
             const result = await simulator.start(
               c.fqbn,
               hex,
@@ -304,7 +310,7 @@ export async function activate(ctx: v.ExtensionContext) {
                   !x.file ||
                   x.line > doc.lineCount ||
                   x.line < 1 ||
-                  !x.file.endsWith("/" + c.file.split("/").pop())
+                  !matchesDiagnostic(x.file, c.file)
                 )
                   return [];
                 const item = new v.Diagnostic(
@@ -367,37 +373,23 @@ export async function activate(ctx: v.ExtensionContext) {
               ),
             );
           if (action === "ask" || action === "testconnection") {
-            const ask = action === "ask";
-            const model = await connection.connect(
-              ask
-                ? "task and filtered active file " + c.file
-                : "test message only",
+            await askRequest(
+              action,
+              fields,
+              c,
+              connection,
               controller.signal,
-            );
-            let output = "";
-            const result = await model.chat(
-              ask
-                ? promptText(fields.task || "Explain Blink", c.text)
-                : "Reply OK",
-              controller.signal,
-              (s) => {
-                output += s;
-                show("output", output);
-              },
-            );
-            show("connection", "Connected to Command Code · " + modelId);
-            show(
-              "activity",
-              modelId +
-                " usage " +
-                JSON.stringify(result.usage ?? "unreported"),
+              show,
             );
           }
           if (action === "read") show("output", c.text);
           if (action === "previewcomment") {
             const line =
               "// " + (fields.task || "CircuitPilot").replace(/[\r\n\\]/g, " ");
-            pending = { before: c, after: line + "\n" + c.text };
+            pending = {
+              before: c,
+              after: line + (c.text.includes("\r\n") ? "\r\n" : "\n") + c.text,
+            };
             show("diff", "+ " + line);
             show("plan", "Insert a comment at line 1. Apply to approve.");
           }
@@ -409,7 +401,7 @@ export async function activate(ctx: v.ExtensionContext) {
             if (
               (await v.window.showWarningMessage(
                 "Insert this comment in " + pending.before.file + "?",
-                { modal: true, detail: pending.after.split("\n")[0] },
+                { modal: true, detail: pending.after.split(/\r?\n/)[0] },
                 "Apply",
               )) !== "Apply"
             )

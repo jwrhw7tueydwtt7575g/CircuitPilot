@@ -5,20 +5,20 @@ const live = process.env.CP_LIVE === "1";
 const base = live
     ? "https://circuitpilot.vercel.app/"
     : "http://127.0.0.1:4173/",
-  dir = "artifacts/website/review/" + (live ? "live/" : "local/");
+  dir = "artifacts/website/crossos/" + (live ? "live/" : "local/");
 const file = "downloads/circuitpilot-0.1.0-alpha.1.vsix";
 const blink = fs
   .readFileSync("fixtures/Blink/Blink.ino", "utf8")
   .replaceAll("\r\n", "\n");
 function verifyDownload(bytes) {
-  assert.equal(bytes.length, 158001);
+  assert.equal(bytes.length, 160583);
   const digest = require("node:crypto")
     .createHash("sha256")
     .update(bytes)
     .digest("hex");
   assert.equal(
     digest,
-    "6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b",
+    "067fad5bc23faf390c6c4c457fd3bfea5f5220c13a8441572114285fd488ccbc",
   );
   assert(bytes.equals(fs.readFileSync("website/" + file)));
   console.log("PASS", bytes.length, digest);
@@ -187,6 +187,8 @@ function verifyDownload(bytes) {
         );
       console.log("PASS video end");
       await page.goto(base);
+      assert.equal(await page.locator("#platforms article").count(), 3);
+      assert.equal(await page.locator("#platforms small").allTextContents().then(rows=>rows.filter(t=>t==="Native tests pending").length), 2);
       const snap = (name) => page.screenshot({ path: dir + name + ".png" });
       if (js) {
         await snap(width);
@@ -311,7 +313,7 @@ function verifyDownload(bytes) {
           assert.equal(await page.isVisible("#links"), false);
         }
         const copies = page.locator(".copy");
-        assert.equal(await copies.count(), 5);
+        assert.equal(await copies.count(), 7);
         for (const block of await copies.all()) {
           await block.locator("button").click();
           await block.getByText("Copied", { exact: true }).waitFor();

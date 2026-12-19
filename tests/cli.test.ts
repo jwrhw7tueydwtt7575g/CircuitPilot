@@ -1,3 +1,4 @@
+import path from "node:path";
 import { test, expect } from "vitest";
 import { args, Cli, ports, dependencies } from "../packages/arduino-tools/cli";
 test("deny external index", () =>
@@ -7,7 +8,9 @@ test("require permission", () =>
 test("invalid args", () =>
   expect(() => args("getBoardDetails", "--help")).toThrow());
 test("missing CLI", () =>
-  expect(() => new Cli("/missing/arduino-cli", ".")).toThrow());
+  expect(
+    () => new Cli(path.resolve("missing", "arduino-cli"), process.cwd()),
+  ).toThrow());
 test("ambiguous device", () =>
   expect(
     ports(

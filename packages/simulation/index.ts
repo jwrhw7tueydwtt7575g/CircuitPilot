@@ -1,4 +1,7 @@
-import { verifyExecutable, executableHash } from "../arduino-tools/executable";
+import {
+  verifyExecutable,
+  trustedExecutable,
+} from "../arduino-tools/executable";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { stripVTControlCharacters } from "node:util";
@@ -37,6 +40,22 @@ export function pulses(text: string) {
     .slice(0, -1)
     .filter((l) => /^PULSE\.{0,2}$/.test(l)).length;
 }
+export const simulationSetup =
+  "UNSUPPORTED. Simulate is optional and requires an external compatible simavr executable. The uno-cycles timing probe is Linux x86_64 only.";
+export function simulatorKind(
+  file: string,
+  platform = process.platform,
+  arch = process.arch,
+) {
+  const api = platform === "win32" ? path.win32 : path.posix;
+  if (!api.isAbsolute(file)) throw Error(simulationSetup);
+  const name = api.basename(file);
+  if (platform === "linux" && arch === "x64" && name === "uno-cycles")
+    return "timing";
+  if (platform === "win32" ? /^simavr\.exe$/i.test(name) : name === "simavr")
+    return "serial";
+  throw Error(simulationSetup);
+}
 export class Simavr implements SimulationAdapter {
   constructor(
     readonly executable: string,
@@ -44,18 +63,14 @@ export class Simavr implements SimulationAdapter {
     private readonly digest?: string,
   ) {}
   get timed() {
-    return path.basename(this.executable) === "uno-cycles";
+    return simulatorKind(this.executable) === "timing";
   }
   prepare(target: string, b: Binary) {
-    if (
-      target !== "arduino:avr:uno" ||
-      !path.isAbsolute(this.executable) ||
-      (!this.timed && path.basename(this.executable) !== "simavr") ||
-      !b.file.endsWith(".ino.hex")
-    )
-      throw Error("UNSUPPORTED");
+    if (target !== "arduino:avr:uno" || !b.file.endsWith(".ino.hex"))
+      throw Error(simulationSetup);
+    const kind = simulatorKind(this.executable);
     if (!intact(b)) throw Error("Stale firmware");
-    if (this.timed) return [b.file];
+    if (kind === "timing") return [b.file];
     return ["-m", "atmega328p", "-f", "16000000", b.file];
   }
   async start(
@@ -66,12 +81,19 @@ export class Simavr implements SimulationAdapter {
   ): Promise<Assertion> {
     signal.throwIfAborted();
     const args = this.prepare(target, b);
-    if (this.digest) verifyExecutable(this.executable, this.digest);
-    else executableHash(this.executable);
+    const file = this.digest
+      ? verifyExecutable(this.executable, this.digest)
+      : trustedExecutable(this.executable).file;
+    if (simulatorKind(file) !== simulatorKind(this.executable))
+      throw Error(simulationSetup);
     return new Promise((resolve, reject) => {
-      const proc = spawn(this.executable, args, {
+      const proc = spawn(file, args, {
+        windowsHide: true,
         shell: false,
-        env: {},
+        env:
+          process.platform === "win32"
+            ? { SystemRoot: process.env.SystemRoot, WINDIR: process.env.WINDIR }
+            : {},
         stdio: ["ignore", "pipe", "pipe"],
       });
       let text = "",
@@ -94,7 +116,7 @@ export class Simavr implements SimulationAdapter {
           if (text.length > 64000) stop("limit");
           else if (!this.timed && pulses(serial) >= 3) stop("observed");
         });
-      proc.on("error", reject);
+      proc.on("error", () => reject(Error(simulationSetup)));
       proc.on("close", (code, sig) => {
         clearTimeout(timer);
         signal.removeEventListener("abort", cancel);

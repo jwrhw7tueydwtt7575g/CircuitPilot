@@ -10,7 +10,9 @@ import { trust } from "../packages/extension/tools";
 vi.mock("vscode", () => ({ window: { showWarningMessage: vi.fn() } }));
 
 test("Agent rejects other tabs before reading CLI settings, asking consent or touching the editor", async () => {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "cp-agent-"));
+  const temp = fs.mkdtempSync(
+    path.join(fs.realpathSync.native(os.tmpdir()), "cp-agent-"),
+  );
   try {
     const root = path.join(temp, "Demo");
     fs.mkdirSync(root);

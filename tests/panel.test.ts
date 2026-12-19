@@ -35,3 +35,30 @@ test("webview script parses, uses text sinks and starts without empty result pan
   expect(html()).toContain('name="scanports" value="yes"');
   expect(html()).toContain("DeepSeek V4 Flash");
 });
+
+test("optional compiler paste is collapsed, bounded and uses existing actions", () => {
+  const markup = html();
+  expect(markup).toContain(
+    '<details class="box" id="ide-errors"><summary>Arduino IDE errors',
+  );
+  expect(markup).toMatch(
+    /<textarea name="ideerrors"[^>]*maxlength="8000"[^>]*spellcheck="false"/,
+  );
+  for (const action of message.shape.action.options)
+    expect(
+      message.safeParse({ action, fields: { ideerrors: "error: expected ;" } })
+        .success,
+    ).toBe(true);
+  expect(
+    message.safeParse({ action: "ask", fields: { ideErrors: "invalid" } })
+      .success,
+  ).toBe(false);
+  expect(
+    message.safeParse({
+      action: "ask",
+      fields: Object.fromEntries(
+        Array.from({ length: 31 }, (_, i) => ["a".repeat(i + 1), ""]),
+      ),
+    }).success,
+  ).toBe(false);
+});

@@ -30,11 +30,13 @@ Git excludes VSIX files. If the file is missing from a fresh checkout, run this 
   temp=$(mktemp website/downloads/preview.XXXXXX)
   trap 'rm -f "$temp"' EXIT
   curl -fsSL https://circuitpilot.vercel.app/downloads/circuitpilot-0.1.0-alpha.1.vsix -o "$temp"
-  test "$(wc -c < "$temp")" -eq 158001
-  echo "6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b  $temp" | sha256sum -c -
+  test "$(wc -c < "$temp")" -eq 160583
+  echo "067fad5bc23faf390c6c4c457fd3bfea5f5220c13a8441572114285fd488ccbc  $temp" | sha256sum -c -
   mv "$temp" "$file"
 )
 ```
+
+For offline restoration use `cp artifacts/circuitpilot.vsix "$temp"` with the same mandatory size and digest checks.
 
 ## Local preview
 
@@ -56,14 +58,14 @@ node website/verify.mjs
 node website/browser-check.cjs
 ```
 
-The verifier checks section IDs, ARIA references, links, local assets, network references, unfinished copy, script syntax, all four full checksums and both verification commands. The browser check compares ten local HTTP responses with disk, exercises video playback and resume, navigation, themes, keyboard tabs, FAQ, clipboard and both downloads, checks reduced motion, console errors and layout widths, and repeats reading and download flows without JavaScript. Screenshots go to `artifacts/website/review/local/` or `artifacts/website/review/live/`. The checks also compare a video byte range, the full VSIX and both clicked downloads against the approved bytes. They verify that linked tour examples are visible on mobile, landscape keyboard focus stays on screen and Copy sketch matches `fixtures/Blink/Blink.ino` exactly. It uses an isolated browser clipboard for the copy checks. These checks do not establish full accessibility compliance or performance scores.
+The verifier checks section IDs, ARIA references, links, local assets, network references, unfinished copy, script syntax, all four full checksums and both verification commands. The browser check compares ten local HTTP responses with disk, exercises video playback and resume, navigation, themes, keyboard tabs, FAQ, clipboard and both downloads, checks reduced motion, console errors and layout widths, and repeats reading and download flows without JavaScript. Screenshots go to `artifacts/website/crossos/local/` or `artifacts/website/crossos/live/`. The checks also compare a video byte range, the full VSIX and both clicked downloads against the approved bytes. They verify that linked tour examples are visible on mobile, landscape keyboard focus stays on screen and Copy sketch matches `fixtures/Blink/Blink.ino` exactly. It uses an isolated browser clipboard for the copy checks. These checks do not establish full accessibility compliance or performance scores.
 
 ## Change the archive
 
-This site serves the verified `artifacts/circuitpilot.vsix`. Keep `artifacts/panel/previous/circuitpilot.vsix` for rollback only. Never identify the package by version alone.
+The live site includes Linux verification, native Windows and macOS limitations, platform-specific checksum commands and the verified portability build. It serves the verified `artifacts/circuitpilot.vsix`. Keep `artifacts/crossos/previous/circuitpilot.vsix` for rollback only. Never identify the package by version alone.
 
-- Version 0.1.0-alpha.1, 158,001 bytes
-- SHA-256 `6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b`
+- Version 0.1.0-alpha.1, 160,583 bytes
+- SHA-256 `067fad5bc23faf390c6c4c457fd3bfea5f5220c13a8441572114285fd488ccbc`
 
 For a replacement, verify the owner-approved source with `stat -c %s` and `sha256sum` before copying it into downloads. Check the copied bytes with cmp. Update both download links, sizes, version, hash, shell snippets, footer, test results and archive-specific claims in index.html. Keep two spaces between the checksum and filename. Update the version in assets/og-image.svg, the expected constants in verify.mjs, the filename, size and SHA-256 in browser-check.cjs and these instructions. Retest the exact archive and repeat the website checks. Remove superseded files from the distribution set.
 

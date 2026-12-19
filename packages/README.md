@@ -7,7 +7,7 @@ The extension owns the IDE session. The other six packages separate editor acces
 | Stage | Source | What to check |
 | --- | --- | --- |
 | Open | [extension/main.ts](extension/main.ts) · [extension/ui.ts](extension/ui.ts) | Command registration, webview lifetime, allowed messages and strict field limits. |
-| Read | [ide-adapters/host.ts](ide-adapters/host.ts) · [agent-core/context.ts](agent-core/context.ts) | Sketch root, selected document, editor version and board context. |
+| Read | [ide-adapters/host.ts](ide-adapters/host.ts) · [agent-core/context.ts](agent-core/context.ts) · [paths.ts](agent-core/paths.ts) | Sketch root, selected document, editor version and board context. |
 | Preflight | [arduino-tools/preflight.ts](arduino-tools/preflight.ts) | Saved text must match disk. The folder name, main file and compilation inputs must agree. |
 | Ask | [extension/provider.ts](extension/provider.ts) · [providers/commandcode.ts](providers/commandcode.ts) | Native key handling, sharing consent, redaction, fixed model and destination. |
 | Propose | [agent-core/run.ts](agent-core/run.ts) · [extension/agent.ts](extension/agent.ts) | Review the plan, proposed edit, approval boundary, repeated errors and repair limits. |
@@ -22,7 +22,7 @@ The extension owns the IDE session. The other six packages separate editor acces
 - **Hardware** checks declared Uno wiring and exposes reference lookups. D13 and the built-in LED are the same resource on this profile.
 - **History** shows run stages. Recheck starts a fresh compilation for matching context. Export previews sanitized data for the clipboard.
 
-The public VSIX predates this layout. For a screenshot and the exact test scope see [the project README](../README.md#inside-arduino-ide).
+For a screenshot and the exact test scope see [the project README](../README.md#inside-arduino-ide).
 
 ## Choose a test
 
@@ -30,6 +30,7 @@ Run commands from the repository root after installing the locked dependencies w
 
 | Goal | Command |
 | --- | --- |
+| Check OS paths, process environment and VSIX parsing | `npm test -- portability.test.ts archive.test.mjs` |
 | Check host messaging and editor guards | `npm test -- tests/editor.test.ts tests/panel.test.ts` |
 | Check saved input and compile regressions | `npm test -- tests/preflight.test.ts tests/build.test.ts` |
 | Check task limits and recovery | `npm test -- tests/agent-regression.test.ts tests/run.test.ts tests/debug.test.ts` |

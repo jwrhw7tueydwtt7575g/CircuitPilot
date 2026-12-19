@@ -1,14 +1,12 @@
-import { readFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
+import { readZip, maxArchive } from "./zip.mjs";
+
 const file = "artifacts/circuitpilot.vsix";
-const unzip = (...args) =>
-  execFileSync("unzip", [args[0], file, ...args.slice(1)], {
-    encoding: "utf8",
-    maxBuffer: 5000000,
-  });
-const manifest = JSON.parse(unzip("-p", "extension/package.json"));
+assert(statSync(file).size <= maxArchive, "Unexpected VSIX size");
+const bytes = readFileSync(file);
+const entries = readZip(bytes);
 const expected = [
   "[Content_Types].xml",
   "extension.vsixmanifest",
@@ -19,37 +17,53 @@ const expected = [
   "extension/readme.md",
   "extension/dist/main.js",
 ];
-assert.deepEqual(unzip("-Z1").trim().split("\n").sort(), expected.sort());
-assert.equal(
-  manifest.version,
-  JSON.parse(readFileSync("packages/extension/package.json", "utf8")).version,
+assert.deepEqual([...entries.keys()].sort(), expected.sort());
+const manifest = JSON.parse(
+  entries.get("extension/package.json").toString("utf8"),
 );
+const original = JSON.parse(
+  readFileSync("packages/extension/package.json", "utf8"),
+);
+assert.equal(manifest.version, original.version);
 assert.equal(manifest.main, "./dist/main.js");
-const src = unzip("-p", "extension/dist/main.js");
-assert.match(src, /require\("vscode"\)/);
-for (const c of manifest.contributes.commands) assert(src.includes(c.command));
-assert(
-  !/-----BEGIN (?:RSA |EC )?PRIVATE KEY-----|sk-[a-zA-Z0-9_-]{30,}/.test(src),
-);
-const bytes = readFileSync(file);
-console.log(
-  manifest.version,
-  bytes.length,
-  createHash("sha256").update(bytes).digest("hex"),
-);
-assert.equal(
-  unzip("-p", "extension/LICENSE.txt"),
-  readFileSync("LICENSE", "utf8"),
-);
-assert.equal(unzip("-p", "extension/NOTICE"), readFileSync("NOTICE", "utf8"));
-assert.equal(src, readFileSync("packages/extension/dist/main.js", "utf8"));
 assert.equal(manifest.publisher, "local-preview");
 assert.equal(manifest.name, "circuitpilot");
+assert.deepEqual(manifest.contributes.commands, original.contributes.commands);
 assert.deepEqual(
   manifest.activationEvents,
   manifest.contributes.commands.map((c) => "onCommand:" + c.command),
 );
-assert.equal(
-  unzip("-p", "extension/readme.md"),
-  readFileSync("packages/extension/README.md", "utf8"),
-);
+const src = entries.get("extension/dist/main.js").toString("utf8");
+assert.match(src, /require\("vscode"\)/);
+assert.match(src, /activate/);
+for (const c of manifest.contributes.commands) assert(src.includes(c.command));
+for (const [name, content] of entries) {
+  assert(
+    !/-----BEGIN (?:RSA |EC )?PRIVATE KEY-----|sk-[a-zA-Z0-9_-]{30,}/.test(
+      content.toString("utf8"),
+    ),
+    "Possible secret in " + name,
+  );
+}
+for (const [entry, source] of [
+  ["LICENSE.txt", "LICENSE"],
+  ["NOTICE", "NOTICE"],
+  ["dist/main.js", "packages/extension/dist/main.js"],
+  ["readme.md", "packages/extension/README.md"],
+  ["icon.png", "packages/extension/icon.png"],
+])
+  assert(
+    entries.get("extension/" + entry).equals(readFileSync(source)),
+    "Archive mismatch: " + entry,
+  );
+const digest = createHash("sha256").update(bytes).digest("hex");
+const checksum = digest + "  circuitpilot.vsix\n";
+if (process.argv.includes("--write-checksum"))
+  writeFileSync(file + ".sha256", checksum);
+if (process.argv.includes("--check"))
+  assert.equal(
+    readFileSync(file + ".sha256", "utf8").replaceAll("\r\n", "\n"),
+    checksum,
+    "Archive checksum mismatch",
+  );
+console.log(manifest.version, bytes.length, digest);

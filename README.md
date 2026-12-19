@@ -6,7 +6,7 @@
   <a href="docs/RELEASE.md"><img src="docs/media/preview.svg" alt="Preview 0.1.0-alpha.1"></a>
   <a href="docs/COMPATIBILITY.md"><img src="docs/media/ide.svg" alt="Arduino IDE 2.3.11"></a>
   <a href="docs/COMPATIBILITY.md"><img src="docs/media/cli.svg" alt="Arduino CLI 1.6.0"></a>
-  <a href="docs/TEST_REPORT.md#public-preview-verification"><img src="docs/media/gate.svg" alt="Public archive gate, 121 tests passed"></a>
+  <a href="docs/TEST_REPORT.md#cross-platform-verification"><img src="docs/media/gate.svg" alt="Public archive gate, 136 tests passed"></a>
 </p>
 
 <p align="center">
@@ -18,9 +18,9 @@
 
 CircuitPilot opens beside your sketch in Arduino IDE. Ask what the code does, review a proposed edit line by line, then compile it with Arduino CLI. For Uno Blink, you can check the resulting firmware against a simulated serial timing requirement before touching a board.
 
-**Start locally.** Reading, comment previews, compilation and simulation work without a model key. Debug compiles locally first. A clean build finishes without contacting a model. Ask, Agent and optional compiler repairs use Command Code after confirmation. The extension has no upload, flashing or serial monitor command.
+**Start locally.** Reading, comment previews, compilation and simulation work without a model key. Without pasted errors, Debug compiles locally first. A clean build finishes without contacting a model. Ask, Agent and optional compiler repairs use Command Code after confirmation. The extension has no upload, flashing or serial monitor command.
 
-[Install](#install-on-ubuntu) · [Try Blink](#try-blink) · [Features](#choose-an-action) · [Privacy](#model-and-privacy) · [Evidence](#what-was-tested) · [Development](#build-from-source) · [Troubleshooting](#troubleshooting)
+[Install](#install-on-linux-windows-and-macos) · [Try Blink](#try-blink) · [Features](#choose-an-action) · [Privacy](#model-and-privacy) · [Evidence](#what-was-tested) · [Development](#build-from-source) · [Troubleshooting](#troubleshooting)
 
 ## Try Blink
 
@@ -60,17 +60,23 @@ void loop() {
 
 </details>
 
-## Install on Ubuntu
+<a id="install-on-ubuntu"></a>
+
+## Install on Linux, Windows and macOS
 
 Tested on **Ubuntu 24.04.5 x64** with **Arduino IDE 2.3.11**. Use a disposable profile and a non-sensitive sketch. The CLI, cores, simulators and model are separate from the extension.
 
+**Windows and macOS IDE acceptance is NOT_RUN.** The [public preview](docs/RELEASE.md#public-portability-preview) includes the portability changes. Follow the [native test checklist](docs/COMPATIBILITY.md#native-acceptance) before relying on either platform. Use a saved main sketch such as `Blink/Blink.ino` with no other build inputs. LF and CRLF are supported.
+
 ### 1. Verify the preview
 
-[Download CircuitPilot 0.1.0-alpha.1](https://circuitpilot.vercel.app/downloads/circuitpilot-0.1.0-alpha.1.vsix) · **158,001 bytes** · publisher ID `local-preview`. Run this in the download directory and stop unless it reports `OK`.
+[Download CircuitPilot 0.1.0-alpha.1](https://circuitpilot.vercel.app/downloads/circuitpilot-0.1.0-alpha.1.vsix) · **160,583 bytes** · publisher ID `local-preview`. On Linux run this in the download directory and stop unless it reports `OK`.
 
 ```sh
-echo "6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b  circuitpilot-0.1.0-alpha.1.vsix" | sha256sum -c -
+echo "067fad5bc23faf390c6c4c457fd3bfea5f5220c13a8441572114285fd488ccbc  circuitpilot-0.1.0-alpha.1.vsix" | sha256sum -c -
 ```
+
+On macOS use `shasum -a 256 circuitpilot-0.1.0-alpha.1.vsix`. On Windows use PowerShell `Get-FileHash .\circuitpilot-0.1.0-alpha.1.vsix -Algorithm SHA256`. Check the full digest above and the byte count for this public download. Version labels are shared across builds.
 
 ### 2. Install and open the panel
 
@@ -81,22 +87,30 @@ mkdir -p ~/.arduinoIDE/plugins
 cp -i circuitpilot-0.1.0-alpha.1.vsix ~/.arduinoIDE/plugins/circuitpilot.vsix
 ```
 
-Restart the IDE, open your sketch and press **Ctrl+Shift+P**. Run **CircuitPilot: Hello World**, then **CircuitPilot: Open**. If either command is missing, check the loader log before continuing.
+For Windows and macOS, use the native file manager to copy the verified archive as `circuitpilot.vsix` into the user plugin directory confirmed in that IDE's startup log. Stop if the log does not identify it. Never replace bundled plugins.
+
+Restart the IDE, open your sketch and open the command palette (**Ctrl+Shift+P** on Ubuntu). Run **CircuitPilot: Hello World**, then **CircuitPilot: Open**. If either command is missing, check the loader log before continuing.
 
 ### 3. Choose the toolchain
 
-- **Choose CLI** → select a trusted `arduino-cli` 1.6.0 → compare its absolute path and SHA-256 against an independent trusted copy → **Trust**. Repeat after replacing the executable.
+- **Choose CLI** → select a trusted `arduino-cli` 1.6.0 (`arduino-cli.exe` on Windows) → compare its absolute path and SHA-256 against an independent trusted copy → **Trust**. Repeat after replacing the executable.
 - Select **Arduino Uno** in the IDE. In **Build**, approve installation of `arduino:avr@1.8.6`. The isolated CLI profile may download indexes and built-in tools. **Scan** lists local ports and is optional.
 - For DHT sketches, approve **Adafruit Unified Sensor 1.1.15** first, then **DHT sensor library 1.4.6**. Blink needs neither library.
-- For simulation, verify the selected external executable and digest. See the [simulator setup and test procedure](docs/TEST_REPORT.md#reproduction).
+- Simulation is optional. Verify the external `simavr` (`simavr.exe` on Windows) and digest. The timing helper requires Linux x86_64. See the [simulator setup and test procedure](docs/TEST_REPORT.md#reproduction).
 
 ## Choose an action
+
+**Local build only · Arduino IDE errors.** The [public preview](#what-was-tested) predates this feature. In the [new local build](docs/RELEASE.md#local-evaluation-build), open **Assistant → Arduino IDE errors** and paste up to 8,000 characters from Output. Review paths and secrets before choosing **Send**. Recognized secrets are masked. **Clear** removes the paste. Collapsing the field keeps it included.
+
+- **Ask** explains the error without editing. The task, pasted errors, sketch and prompt instructions must fit within 32,000 characters.
+- **Debug** uses the paste for its first repair request and skips the initial compile. Leave it empty to compile first and finish locally on a clean build.
+- **Agent** still requires a task and includes the errors in its first plan. Both editing modes require a saved single-file sketch, board, trusted CLI and approval for each change. After an edit, repairs use local compiler output. Recheck in Arduino IDE because its toolchain and libraries may differ.
 
 | Action | What happens | What you control |
 | --- | --- | --- |
 | Read / Ask | Inspect the active sketch locally or request a concise read-only explanation without a board or CLI. | Confirm before sending filtered source and your question. |
 | Preview comment | Review a small editor edit. | Apply explicitly. Undo requires the same unchanged edit and context. |
-| Debug | Compile locally, then offer repair only for compiler errors. Repeated proposals stop. | Approve sharing filtered source and compiler errors for up to five calls. Approve each edit individually. |
+| Debug | Start with pasted errors if supplied. Otherwise compile locally and offer repair only for compiler errors. Repeated proposals stop. | Approve sharing filtered source and compiler errors for up to five calls. Approve each edit individually. |
 | Agent | Review a plan and diff. After approval, the extension saves and compiles. Repairs are bounded to five attempts and six model calls. | Approve each edit. Stop if the plan or scope changes. |
 | Build | Compile with real tools, record source and binary SHA-256 digests and retain up to five managed successes per profile. | Check the board and saved source. Preserve older firmware separately. |
 | Check wiring | Compare declared parts and sketch pin use against the Uno R3 profile. | Inspect the wiring yourself. A static result cannot establish physical safety. |
@@ -137,31 +151,34 @@ Never put credentials in the task, sketch or logs. Redaction can miss arbitrary 
 
 Earlier builds share the version label `0.1.0-alpha.1`. Verify the full SHA-256 above before installing.
 
-| Evidence for the 158,001-byte public preview | Status | Scope |
+| Evidence for the 160,583-byte public preview | Status | Scope |
 | --- | --- | --- |
-| Automated gate | PASS | 121 passed, 2 legacy Ollama cases skipped with real CLI, ESP32 and simulation enabled. Typecheck, lint, build, packaging and inspection passed. |
+| Automated gate | PASS | 136 passed, 2 legacy Ollama cases skipped with real CLI, ESP32 and simulation enabled. Typecheck, lint, build, packaging and inspection passed. |
 | Ubuntu IDE 2.3.11 | PASS | Panel, Build and Debug harness on Blink with unchanged source. An earlier panel check at 391 px passed in both themes. |
-| Local DHT library checks | PASS | Median fell from 401 ms to 205 ms across seven runs per build in the isolated CLI profile. |
+| Local DHT library checks on the previous preview | PASS | Median fell from 401 ms to 205 ms across seven runs per build in the isolated CLI profile. |
 | Live Command Code | NOT_RUN | Request, latency and live 401/429 handling. End-to-end testing passed only on an earlier 147,175-byte archive. |
 | Other environments | NOT_RUN | Physical boards, upload, serial, Nano ESP32 GUI, Windows, macOS and hosted CI. |
 | Formal release | BLOCKED | License, publisher, repository decisions and wider acceptance remain open. |
 
-The [20/20 benchmark](docs/BENCHMARK.md) uses scripted cases. [Public preview evidence](docs/TEST_REPORT.md#public-preview-verification) · [Compatibility](docs/COMPATIBILITY.md) · [Release notes](docs/RELEASE.md)
+The [20/20 benchmark](docs/BENCHMARK.md) uses scripted cases. [Public preview evidence](docs/TEST_REPORT.md#cross-platform-verification) · [Compatibility](docs/COMPATIBILITY.md) · [Release notes](docs/RELEASE.md)
 
 ## Build from source
 
-These developer commands require a full source workspace with the root `package.json`, lockfile and packages. For the evaluation preview, follow [Install on Ubuntu](#install-on-ubuntu).
+These developer commands require a full source workspace with the root `package.json`, lockfile and packages. For the evaluation preview, follow the [installation guide](#install-on-linux-windows-and-macos).
 
-Use Node 24.21.0, npm 11.19.0 and `unzip`. Run the following from the project root.
+Use Node 24.21.0 and npm 11.19.0. Archive inspection uses a Node ZIP reader and built-in zlib without a system unzip command. Back up any existing local package and checksum before running these commands from the project root.
 
 ```sh
 npm ci
 npm run verify
-node scripts/inspect.mjs
+node scripts/inspect.mjs --write-checksum
+node scripts/inspect.mjs --check
 npm run benchmark
 ```
 
-The verification command builds and packages `artifacts/circuitpilot.vsix`. Back up any previous local package and checksum first. Packaging may change the digest. Keep each archive with its own checksum. The public checksum above applies only to the downloaded preview.
+The verification command builds and packages `artifacts/circuitpilot.vsix`. Packaging may change the digest. Keep each archive with its own checksum. The public checksum above applies only to the downloaded preview.
+
+The [OS matrix](docs/COMPATIBILITY.md) explains real CLI checks and host testing. `npm test` scans only `tests/` so disposable copies under `artifacts/` cannot duplicate benchmark cases. The local Linux gate passed 136 tests with two optional legacy cases skipped. See [cross-platform verification](docs/TEST_REPORT.md#cross-platform-verification).
 
 [Package guide](packages/README.md) · [Architecture](docs/ARCHITECTURE.md) · [Website guide](website/README.md) · [Changelog](CHANGELOG.md)
 
@@ -177,7 +194,7 @@ The verification command builds and packages `artifacts/circuitpilot.vsix`. Back
 
 ### Update or remove
 
-Close the IDE. Move aside only the copied `~/.arduinoIDE/plugins/circuitpilot.vsix` and its matching `~/.arduinoIDE/deployedPlugins/circuitpilot` cache. Install the verified replacement or restore the previous VSIX. Leave both out to uninstall. Restart and check the command palette. Keep sketches, settings and bundled plugins intact.
+Close the IDE. Confirm the plugin and extraction paths from the startup log. On Ubuntu move aside only the copied `~/.arduinoIDE/plugins/circuitpilot.vsix` and its matching `~/.arduinoIDE/deployedPlugins/circuitpilot` cache. On Windows or macOS move only the matching archive and cache at their confirmed locations. Install the verified replacement or restore the previous VSIX. Leave both out to uninstall. Restart and check the command palette. Keep sketches, settings and bundled plugins intact.
 
 ## Project status
 

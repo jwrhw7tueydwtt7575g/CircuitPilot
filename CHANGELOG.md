@@ -2,11 +2,17 @@
 
 ## 0.1.0-alpha.1 · evaluation preview
 
-The [downloadable archive](https://circuitpilot.vercel.app/#download) is the 158,001-byte preview with SHA-256 `6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b`. Earlier builds share this version label. See the [release notes](docs/RELEASE.md).
+The [downloadable archive](https://circuitpilot.vercel.app/#download) is the 160,583-byte preview with SHA-256 `067fad5bc23faf390c6c4c457fd3bfea5f5220c13a8441572114285fd488ccbc`. Earlier builds share this version label. See the [release notes](docs/RELEASE.md).
+
+### Local build · pasted compiler errors
+
+Assistant accepts up to 8,000 characters from Arduino IDE Output for Ask, Debug and Agent. Sharing requires confirmation. Debug skips the initial compile when errors are supplied. Later repairs use local build results. Clear removes the paste. The downloadable preview below retains the compile-first workflow.
 
 ### Public preview
 
-Local DHT library checks fell from 401 ms to 205 ms median over seven runs per build. Model latency remains unmeasured. Exact patches support CRLF, and the panel avoids streaming cumulative compiler JSON.
+The portability update handles Windows compiler paths and COM names, macOS directory aliases and recovery across workspace aliases. Native Windows and macOS testing remains pending.
+
+In the previous preview, local DHT library checks fell from 401 ms to 205 ms median over seven runs per build. Model latency remains unmeasured. Exact patches support CRLF, and the panel avoids streaming cumulative compiler JSON.
 
 Debug compiles before requesting help. Agent stops on repeated proposals, reports completion and optionally checks ports once with permission.
 

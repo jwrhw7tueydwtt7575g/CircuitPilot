@@ -9,12 +9,13 @@
     "typecheck": "tsc",
     "lint": "eslint packages tests",
     "build": "esbuild packages/extension/main.ts --bundle --platform=node --target=node18 --external:vscode --outfile=packages/extension/dist/main.js",
-    "test": "vitest run tests",
+    "test": "vitest run --dir tests",
     "package": "npm run build && cd packages/extension && vsce package --no-dependencies --allow-missing-repository --skip-license --out ../../artifacts/circuitpilot.vsix",
     "verify": "npm run typecheck && npm run lint && npm test && npm run package",
     "prepackage": "node -e \"require('fs').mkdirSync('artifacts',{recursive:true})\"",
-    "verify:cli": "node -e \"if(!process.env.CP_CLI||!process.env.CP_PROFILE)throw Error('Set CP_CLI and CP_PROFILE')\" && vitest run tests/build.test.ts",
-    "benchmark": "vitest run tests --reporter=json --outputFile=artifacts/results.json && node scripts/benchmark.mjs"
+    "verify:cli": "node -e \"if(!process.env.CP_CLI||!process.env.CP_PROFILE)throw Error('Set CP_CLI and CP_PROFILE')\" && vitest run --dir tests build.test.ts",
+    "ci:cli": "esbuild packages/arduino-tools/cli.ts --bundle --platform=node --format=esm --outfile=artifacts/cli-profile.mjs && node scripts/ci-cli.mjs",
+    "benchmark": "vitest run --dir tests --reporter=json --outputFile=artifacts/results.json && node scripts/benchmark.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

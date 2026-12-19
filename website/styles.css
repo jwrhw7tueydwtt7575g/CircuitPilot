@@ -1788,3 +1788,32 @@ details a:hover {
     transition: none !important;
   }
 }
+
+.platforms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 40px;
+  padding: clamp(20px, 3vw, 38px);
+  background: linear-gradient(115deg, var(--wash), var(--panel));
+  border: 1px solid var(--rim);
+  border-radius: 18px;
+}
+.platform-lead,
+.platforms a { grid-column: 1 / -1; }
+.platforms article { border-top: 1px solid var(--rim); padding-top: 18px; }
+.platforms strong { font-size: 21px; }
+.platforms small {
+  display: block;
+  margin-top: 6px;
+  font: 13px var(--mono);
+  color: var(--amber);
+}
+.platforms article:first-of-type small { color: var(--teal); }
+.platforms p { max-width: 72ch; margin: 12px 0 0; color: var(--muted); }
+.platforms article p { font-size: 15px; }
+.platforms a { justify-self: start; }
+#install h4 { margin: 18px 0 0; }
+@media (max-width: 760px) {
+  .platforms { grid-template-columns: minmax(0, 1fr); }
+}

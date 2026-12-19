@@ -90,10 +90,54 @@ Typecheck, lint, tests (121 passed, two optional local model tests skipped), bui
 
 ## Public preview verification
 
-The [public download](https://circuitpilot.vercel.app/#download) is the 158,001-byte `0.1.0-alpha.1` archive with SHA-256 `6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b`. Earlier archives use the same version label.
+The previous public download was the 158,001-byte `0.1.0-alpha.1` archive with SHA-256 `6c87ef0f4c57c1f599e1fa0dcf1a5b3270955148ac597c9384f7be81623dbf3b`. Earlier archives use the same version label.
 
 - **PASS** for the package gate with real CLI, ESP32 and simulation enabled. 121 tests passed and two legacy Ollama cases were skipped. Typecheck, lint, build, packaging and inspection passed. See `artifacts/latency/gate.log` and `summary.log`.
 - **PASS** for packaged Build and Debug on unchanged Uno Blink in Arduino IDE 2.3.11 on Ubuntu under Xvfb. See `artifacts/latency/gui.log`. The narrow light and dark layout checks and declined consent checks are recorded in the earlier panel and Debug sections.
 - **PASS** for the local DHT library measurement above. The 20 scripted benchmark cases measure fixture behavior only.
 - **NOT_RUN** for live Command Code requests, provider latency, live 401/429, physical board, upload, serial, ESP32 GUI, Windows, macOS and hosted CI. Live Command Code end-to-end evidence applies to the 147,175-byte build only.
 - **BLOCKED** for formal release pending license, publisher, repository and wider acceptance decisions.
+
+## Cross-platform verification
+
+2026-12-19 · Ubuntu 24.04.5 x86_64, Node 24.21.0, npm 11.19.0. The [local evaluation build](RELEASE.md#local-evaluation-build) is 160,583 bytes. The previous preview above retains its original evidence and digest.
+
+| Check | Result | Scope and evidence |
+|---|---|---|
+| Focused suite | PASS | 42/42 across seven files. Aliases, traversal, case, file links, saved input, executable mode and digest, CLI environment, port privacy, diagnostics, history, simulator selection and ZIP corruption. `artifacts/crossos/focus.log` |
+| Default workspace | PASS | Typecheck and lint. 133 passed, 5 optional integrations skipped. CLI present for the cancellation test. `artifacts/crossos/{typecheck,lint,test}.log` |
+| Clean Linux source copy | PASS | Offline locked install, verify and archive checks. 132 passed, 6 skipped including cancellation because the CLI was absent there. The bundled main.js matched the workspace bundle byte for byte. `artifacts/crossos/clean.log` |
+| Real CLI | PASS | CLI 1.6.0 version, board and core listing, AVR 1.8.6 Blink build and expected Broken, Missing and Unknown failures, Nano ESP32 compile-only. Dedicated verify:cli run with ESP32 passed 8 and skipped the simulator case. `artifacts/crossos/{smoke,verify-cli}.log` |
+| Full gate | PASS | 136 passed, 2 legacy Ollama cases skipped with CP_LOCAL unset. Typecheck, lint, bundle, package, eight archive entries, content comparison and checksum verified. `artifacts/crossos.log`, `artifacts/crossos/{gate-summary,inspect}.log` |
+| Uno simulation | PASS | External simavr produced three lines. The Linux timing helper recorded cycles 111691, 16112976 and 32114303 within the 1000 ± 25 ms interval. Timeout and Stop returned the expected failure and NOT_RUN states. `artifacts/sim-*.json` |
+| Packaged Arduino IDE 2.3.11 | PASS | Xvfb on a copy of the disposable Ubuntu profile. Compared the installed VSIX and extracted bundle, opened the panel, verified native CLI trust, selected Uno and ran Build and clean Debug. Blink bytes unchanged. `artifacts/crossos/gui.log` |
+| Scripted benchmark | PASS | [20/20 cases](BENCHMARK.md), each title matched once. No live latency or hardware measurement. `artifacts/results.json` |
+| CI inputs | PASS | Local YAML parse, matrix and Bash syntax. Checked four pinned SHA-256 values against Arduino's release list. Matched downloaded Windows x64 and macOS ARM64 digests and executable member names. `artifacts/crossos/{workflow,pins}.log` |
+
+**NOT_RUN** for native Windows and macOS execution, hosted CI, fresh manual GUI acceptance, live Command Code requests, latency and 401/429 responses, ESP32 GUI, physical devices, uploads and serial monitoring. The Linux-only timing helper is **UNSUPPORTED** on Windows and macOS. Formal release remains **BLOCKED**. Follow [native acceptance](COMPATIBILITY.md#native-acceptance) to close the OS gaps.
+
+To reproduce the full Linux gate with the prepared local tools, first preserve any previous package and checksum. The DHT profile is only used by the opt-in legacy tests.
+
+```sh
+unset CP_LOCAL
+export CP_CLI="$PWD/artifacts/arduino-cli" CP_PROFILE="$PWD/artifacts/profile"
+export CP_DHT_PROFILE="$PWD/artifacts/home/.arduinoIDE/globalStorage/local-preview.circuitpilot/isolated"
+export CP_ESP=1 CP_SIM="$PWD/artifacts/bin/simavr"
+sh scripts/gate.sh crossos
+npm run benchmark
+node scripts/inspect.mjs --check
+(cd artifacts && sha256sum -c circuitpilot.vsix.sha256)
+```
+
+### Live portability preview
+
+On 2026-12-19 the public download matched the 160,583-byte [evaluation archive](RELEASE.md#local-evaluation-build). PASS for all ten HTTP responses, byte comparisons, both download buttons, video playback, seek and resume, 320/390/1440 px layouts and 390 px without JavaScript. See `artifacts/website/crossos/live.log` and `artifacts/website/crossos/live/`. These are website checks. Native extension acceptance on Windows and macOS remains NOT_RUN.
+
+## Pasted Arduino IDE errors
+
+2026-12-19 · Ubuntu 24.04.5 x86_64 · [local evaluation archive](RELEASE.md#local-evaluation-build). The public portability preview is unchanged.
+
+- **PASS** for 50 focused tests across seven files. Offline provider and host fixtures covered normalization, masking, raw and combined length limits, consent scopes, Test connection isolation, decline, approval, stale evidence, cancellation, repeated sketches and no-change outcomes. Debug skips the initial build only for a nonempty paste. Agent and Debug use local diagnostics after an approved edit. Checked history and panel messages for pasted content.
+- **PASS** for the four-view webview markup and script in offline Chromium at 391 px in both themes with a simulated host message bridge. Checked initial collapse, paste rejection above 8,000 characters, field routing, Clear and horizontal fit. Screenshots and harness in `artifacts/ide-errors/{dark.png,light.png,check.cjs,panel.log}`.
+- **PASS** typecheck, lint, default tests (148 passed, 5 optional skips) and full gate (151 passed, 2 legacy Ollama skips). The real tool checks cover AVR and Nano ESP32 compilation, Uno simavr and the timing helper. The scripted benchmark passed 20/20. VSIX packaging, inspection and checksum passed. Evidence in `artifacts/ide-errors.log`, `artifacts/ide-errors/` and `artifacts/results.json`.
+- **NOT_RUN** for this archive in the real Arduino IDE GUI, live Command Code, physical hardware, native Windows/macOS and hosted CI. A passing isolated CLI build cannot confirm resolution in the IDE profile that produced a pasted error.
