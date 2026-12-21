@@ -1,3 +1,4 @@
+import { slots } from "./circuit";
 import { MAX_IDE_ERRORS } from "./ideErrors";
 import { panelStyle } from "./panelStyle";
 import { panelScript } from "./panelScript";
@@ -23,8 +24,13 @@ export const message = z.strictObject({
     "install",
     "dependencies",
     "build",
+    "cleanbuilds",
     "simulate",
     "checkwiring",
+    "generatecircuit",
+    "exportimage",
+    "suggestwiring",
+    "connector",
     "sources",
     "history",
     "recheck",
@@ -41,6 +47,9 @@ export const message = z.strictObject({
 export const update = z.strictObject({
   id: z.enum([
     "connection",
+    "connector",
+    "diagram",
+    "suggestion",
     "info",
     "board",
     "port",
@@ -91,7 +100,7 @@ const pages = [
 ] as const;
 export function html() {
   const n = randomBytes(20).toString("hex");
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${n}'; script-src 'nonce-${n}'"><style nonce="${n}">${panelStyle}</style></head>
+  return `<!doctype html><html lang="en"><head><title>CircuitPilot</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'nonce-${n}'; script-src 'nonce-${n}'"><style nonce="${n}">${panelStyle}</style></head>
 <body><main>
 <header><div class="brand">${icon("logo")}CircuitPilot</div><span class="status" role="status" id="progress">Idle</span><button class="quiet" data-action="clear" title="Clear results, pasted errors and pending comment">${icon("clear")}Clear</button><button id="stop" data-action="stop" hidden>${icon("stop")}Stop</button></header>
 <div class="meta"><span>${icon("file")}<b id="info">Select a sketch</b></span><span>${icon("chip")}<b id="board">No board selected</b></span><span>${icon("plug")}<b id="port">No port</b></span></div>
@@ -99,7 +108,7 @@ export function html() {
 <section id="assistant" class="page">
 <h1>What would you like to build?</h1>
 <div class="composer"><textarea name="task" aria-label="Task" placeholder="Ask about your sketch or describe a change…" maxlength="32000" spellcheck="false"></textarea>
-<div class="actions"><span class="identity" title="Command Code · deepseek/deepseek-v4-flash">${icon("spark")}DeepSeek V4 Flash</span>
+<div class="actions"><span class="identity" id="identity">${icon("spark")}DeepSeek V4 Flash</span>
 <button data-action="ask" title="Ask a question without editing · Ctrl + Enter">Ask${icon("send")}</button>
 <button data-action="debug" title="Repair pasted compiler errors or compile the saved sketch first">Debug</button>
 <button class="primary" data-action="agent" title="Review changes before saving and building">${icon("spark")}Agent</button></div></div>
@@ -113,17 +122,27 @@ export function html() {
 </section>
 <section id="builds" class="page" hidden>
 <h1>Build and simulate</h1><p class="hint">Compile a saved, single-file sketch. A USB port is optional.</p>
-<div class="actions"><button class="primary" data-action="build">${icon("terminal")}Build</button><button data-action="simulate">Simulate</button></div>
+<div class="actions"><button class="primary" data-action="build">${icon("terminal")}Build</button><button data-action="simulate">Simulate</button><button data-action="cleanbuilds">Clean old builds</button></div>
 <div class="box"><div class="row"><div><b>Boards and libraries</b><span class="sub">Scan for devices, review includes or install a pinned package.</span></div>
 <div class="actions"><button data-action="scan">Scan</button><button data-action="dependencies">Dependencies</button><button data-action="install">Install</button></div></div></div>
 <p class="hint">Optional Uno simulation needs external simavr for three PULSE messages. The uno-cycles timing probe requires Linux x86_64. Upload and serial monitoring are disabled.</p>
 </section>
 <section id="hardware" class="page" hidden>
-<h1>Check wiring</h1><p class="hint">Uno R3 · A000066 only. Confirm wiring, resistors, voltage and ground with power off.</p>
+<h1>Uno circuit diagram</h1><p class="hint">Uno R3 · A000066 only. Confirm wiring, resistors, voltage and ground with power off.</p>
+<details class="box"><summary>Suggest parts with AI</summary>
+<label for="circuitprompt">Describe the external parts and pins</label>
+<textarea id="circuitprompt" name="circuitprompt" maxlength="4000" placeholder="Bare DHT11 on D2 and an external LED on D9"></textarea>
+<p class="hint">Uses the provider in Assistant and your active sketch. Review the suggestion before replacing existing rows. Review before generating.</p>
+<button data-action="suggestwiring">Suggest wiring</button></details>
+<p class="hint">Manual mode works offline. Use 5 V logic. For the Adafruit BME280 breakout, enter SDA on 18 (A4) and SCL on 19 (A5). Bare BME280 is unsupported.</p>
 <table><thead><tr><th>Component</th><th>D pin</th><th>Logic V</th></tr></thead><tbody>
-${["a", "b", "c"].map((k) => '<tr><td><select aria-label="Component ' + k + '" name="part' + k + '"><option value="">Select part</option><option>LED+resistor</option><option>DHT11</option><option>Adafruit BME280 SDA</option><option>Adafruit BME280 SCL</option><option>BME280-SDA</option><option>BME280-SCL</option></select></td><td><input aria-label="Pin ' + k + '" placeholder="13" inputmode="numeric" name="pin' + k + '"></td><td><input aria-label="Voltage ' + k + '" placeholder="5" inputmode="decimal" name="volt' + k + '"></td></tr>').join("")}
+${slots.map((k) => '<tr><td><select aria-label="Component ' + k + '" name="part' + k + '"><option value="">Select part</option><option>LED+resistor</option><option>DHT11</option><option>Adafruit BME280 SDA</option><option>Adafruit BME280 SCL</option><option>BME280-SDA</option><option>BME280-SCL</option></select></td><td><input aria-label="Pin ' + k + '" placeholder="2–19" inputmode="numeric" name="pin' + k + '"></td><td><input aria-label="Voltage ' + k + '" value="5" inputmode="decimal" name="volt' + k + '"></td></tr>').join("")}
 </tbody></table>
-<button class="primary" data-action="checkwiring">Check wiring</button>
+<div class="actions"><button data-action="checkwiring">Check Wiring</button>
+<button class="primary" data-action="generatecircuit">Generate Circuit</button>
+<button data-action="exportimage" disabled title="Generate a diagram before saving an SVG">Export Image</button></div>
+<img id="diagram" hidden alt="Uno R3 logical wiring diagram. See component and pin list below.">
+<pre id="nets" hidden></pre>
 <label for="query">Board documentation</label><div class="actions search"><input id="query" name="query" placeholder="Try ADC or I2C"><button data-action="sources">Sources</button></div>
 </section>
 <section id="runs" class="page" hidden>
@@ -139,12 +158,12 @@ ${["a", "b", "c"].map((k) => '<tr><td><select aria-label="Component ' + k + '" n
 <section class="result" hidden><h2 id="outputTitle">Output</h2><pre id="output"></pre><details id="details" hidden><summary>Technical details</summary><pre id="raw"></pre></details></section>
 </div>
 <details class="box" id="setup" open><summary>Setup<span id="setupCount"></span></summary>
-<div class="row" id="keyRow"><span class="dot"></span><div><b>Command Code</b><span id="key" class="sub">Set a session key for Ask and Agent.</span></div>
-<div class="actions"><button data-action="setapikey">Set API key</button><button data-action="testconnection">Test connection</button><button data-action="forgetkey" hidden>Forget key</button></div></div>
+<div class="row" id="keyRow"><span class="dot"></span><div><b id="providerName">Command Code</b><span id="key" class="sub">Set a session key for Ask and Agent.</span></div>
+<div class="actions"><button data-action="connector">Choose provider</button><button data-action="setapikey">Set API key</button><button data-action="testconnection">Test connection</button><button data-action="forgetkey" hidden>Forget key</button></div></div>
 <div id="connection" role="status"></div>
 <div class="row" id="boardRow"><span class="dot"></span><div><b>Target board</b><span id="boardHelp" class="sub">Use Select Board in the Arduino IDE toolbar.</span></div></div>
 <div class="row" id="cliRow"><span class="dot"></span><div><b>Arduino CLI</b><span id="cli" class="sub">Choose the executable for Agent and Build.</span></div><button data-action="choosecli">Choose CLI</button></div>
 </details>
-<p class="hint" id="privacy">The API key lasts for this session. You confirm before sharing code.</p>
+<p class="hint" id="privacy">Switching models clears the session key. Ollama uses loopback. Verify that your model runs locally. You confirm before sharing code.</p>
 </main><script nonce="${n}">${panelScript}</script></body></html>`;
 }

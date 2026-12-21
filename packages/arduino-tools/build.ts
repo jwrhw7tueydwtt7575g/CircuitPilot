@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from "node:util";
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
@@ -53,7 +54,7 @@ function stableLocation(
   return [location, message];
 }
 export function diagnose(line: string, job?: string) {
-  line = line.replace(/\r$/, "");
+  line = stripVTControlCharacters(line).replace(/\r$/, "");
   const m = line.match(
     /^(.+?):(\d+)(?::(\d+))?:\s*(fatal error|error|warning):\s*(.*)/,
   );
@@ -115,9 +116,13 @@ export function parse(out: string, err: string, job?: string) {
     })(),
   );
   const r = raw.data;
-  const log = r
-    ? [r.compiler_err, r.error, r.compiler_out, err].filter(Boolean).join("\n")
-    : out + "\n" + err;
+  const log = stripVTControlCharacters(
+    r
+      ? [r.compiler_err, r.error, r.compiler_out, err]
+          .filter(Boolean)
+          .join("\n")
+      : out + "\n" + err,
+  ).replace(/\r\n?/g, "\n");
   return {
     success: r?.success === true,
     details: r?.builder_result,

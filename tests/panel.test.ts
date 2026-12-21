@@ -4,7 +4,7 @@ import { html, message } from "../packages/extension/ui";
 import { panelScript } from "../packages/extension/panelScript";
 
 test("panel exposes each supported user action exactly once and sends only allowed fields", () => {
-  const markup = html().split("<script")[0];
+  const markup = html().split("<body>")[1].split("<script")[0];
   const values = (attr: string) =>
     Array.from(
       markup.matchAll(new RegExp(" " + attr + '="([^"]+)"', "g")),

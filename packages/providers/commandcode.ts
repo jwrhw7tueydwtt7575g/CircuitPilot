@@ -1,10 +1,20 @@
+import { checkStatus, incomplete, providerCall } from "./errors";
 import { z } from "zod";
 import type { ModelAdapter } from "./index";
 
 export const model = "deepseek/deepseek-v4-flash";
+export const flash41 = "deepseek/deepseek-v4.1-flash";
+type Flash = typeof model | typeof flash41;
 export const url = "https://api.commandcode.ai/provider/v1/chat/completions";
 
-export function request(key: string, prompt: string, signal: AbortSignal) {
+export function request(
+  key: string,
+  prompt: string,
+  signal: AbortSignal,
+  selected: Flash = model,
+) {
+  if (selected !== model && selected !== flash41)
+    throw Error("Unsupported Command Code model");
   if (!key.trim() || /[\r\n]/.test(key))
     throw Error("Enter a Command Code API key");
   if (prompt.length > 32000) throw Error("Input too long");
@@ -18,7 +28,7 @@ export function request(key: string, prompt: string, signal: AbortSignal) {
       Authorization: "Bearer " + key.trim(),
     },
     body: JSON.stringify({
-      model,
+      model: selected,
       messages: [{ role: "user", content: prompt }],
     }),
   });
@@ -52,19 +62,45 @@ export async function readCompletion(response: Response) {
     throw Error("Invalid Command Code response");
   }
   const parsed = completion.safeParse(data);
-  if (!parsed.success) throw Error("Incomplete Command Code response");
+  if (!parsed.success) {
+    const choice = z
+      .object({
+        choices: z.array(
+          z.object({
+            finish_reason: z.unknown(),
+            message: z
+              .object({
+                reasoning: z.unknown().optional(),
+                reasoning_content: z.unknown().optional(),
+              })
+              .optional(),
+          }),
+        ),
+      })
+      .safeParse(data).data?.choices[0];
+    throw incomplete(
+      choice?.finish_reason,
+      Boolean(choice?.message?.reasoning || choice?.message?.reasoning_content),
+      true,
+    );
+  }
   return {
     text: parsed.data.choices[0].message.content,
     usage: parsed.data.usage?.total_tokens,
   };
 }
-export function commandCode(key: string): ModelAdapter {
+export function commandCode(
+  key: string,
+  selected: Flash = model,
+): ModelAdapter {
   return {
     capabilities: { tools: false, json: "prompt", stream: false },
     async chat(prompt, signal, emit) {
-      const result = await readCompletion(
-        await fetch(request(key, prompt, signal)),
-      );
+      const result = await providerCall(signal, 90, async (deadline) => {
+        const response = await fetch(request(key, prompt, deadline, selected));
+        checkStatus(response);
+        return readCompletion(response);
+      });
       signal.throwIfAborted();
       if (result.text.includes(key.trim()))
         throw Error("Sensitive response blocked");

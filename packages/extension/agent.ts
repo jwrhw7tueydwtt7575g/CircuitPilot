@@ -3,7 +3,6 @@ import { resolveDht } from "./dht";
 import { scanPorts } from "./ports";
 import { buildReport } from "./report";
 import { preflight } from "../arduino-tools/preflight";
-import { model as modelId } from "../providers/commandcode";
 import { recovery } from "./recovery";
 import { inventory } from "../arduino-tools/cli";
 import * as v from "vscode";
@@ -83,7 +82,7 @@ export async function agent(
         },
       },
       preflight,
-      identity: modelId,
+      identity: connection.identity,
       async resolve(after, s) {
         if (
           initial.fqbn !== "arduino:avr:uno" ||

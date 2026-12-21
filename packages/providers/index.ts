@@ -1,3 +1,4 @@
+import { checkStatus, incomplete, providerCall } from "./errors";
 import { z } from "zod";
 export const bases = {
   Ollama: "http://127.0.0.1:11434",
@@ -75,7 +76,7 @@ export interface ModelAdapter {
     prompt: string,
     signal: AbortSignal,
     emit: (text: string) => void,
-    structured?: boolean,
+    structured?: boolean | z.core.JSONSchema.BaseSchema,
   ): Promise<{ text: string; usage: unknown }>;
 }
 export function modelAdapter(
@@ -101,7 +102,12 @@ export function modelAdapter(
   return {
     url,
     capabilities: { tools: false, json: "prompt", stream: true },
-    async chat(prompt, signal, emit, structured = false) {
+    async chat(
+      prompt,
+      signal,
+      emit,
+      structured: boolean | z.core.JSONSchema.BaseSchema = false,
+    ) {
       if (prompt.length > 32000) throw Error("Input too long");
       const headers = authHeaders(p, key);
       const messages = [{ role: "user", content: prompt }];
@@ -123,9 +129,12 @@ export function modelAdapter(
                   },
                   ...(structured
                     ? {
-                        format: z.toJSONSchema(
-                          proposal.extend({ find: z.literal("@sketch") }),
-                        ),
+                        format:
+                          typeof structured === "object"
+                            ? structured
+                            : z.toJSONSchema(
+                                proposal.extend({ find: z.literal("@sketch") }),
+                              ),
                       }
                     : {}),
                 }
@@ -136,72 +145,86 @@ export function modelAdapter(
                   }
                 : { max_tokens: 2048 }),
           };
-      const response = await fetch(url, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(body),
-        redirect: "error",
-        signal: AbortSignal.any([signal, AbortSignal.timeout(90000)]),
-      });
-      if (!response.ok || !response.body)
-        throw Error(
-          "HTTP " +
-            response.status +
-            " retry-after " +
-            (response.headers.get("retry-after")?.match(/^\d+$/)?.[0] ??
-              "unknown"),
-        );
-      let text = "",
-        buf = "",
-        usage: unknown,
-        done = false,
-        total = 0;
-      const decoder = new TextDecoder("utf-8", { fatal: true });
-      function line(s: string) {
-        if (!oll && !s.startsWith("data:")) return;
-        const data = (oll ? s : s.slice(5)).trim();
-        if (!data) return;
-        if (data === "[DONE]") {
-          done = true;
-          return;
+      return providerCall(signal, 90, async (deadline) => {
+        const response = await fetch(url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(body),
+          redirect: "error",
+          signal: deadline,
+        });
+        checkStatus(response);
+        if (!response.body) throw incomplete(null, false);
+        let finishReason: unknown,
+          reasoning = false;
+        let text = "",
+          buf = "",
+          usage: unknown,
+          done = false,
+          total = 0;
+        const decoder = new TextDecoder("utf-8", { fatal: true });
+        function line(s: string) {
+          if (!oll && !s.startsWith("data:")) return;
+          const data = (oll ? s : s.slice(5)).trim();
+          if (!data) return;
+          if (!gem && !oll && !ant && data === "[DONE]") {
+            done = true;
+            return;
+          }
+          let x;
+          try {
+            x = JSON.parse(data);
+          } catch {
+            throw Error("Invalid provider JSON");
+          }
+          if (x.error) throw Error("Provider stream error");
+          const finish = oll
+            ? x.done_reason
+            : gem
+              ? x.candidates?.[0]?.finishReason
+              : x.choices?.[0]?.finish_reason;
+          finishReason = finish ?? finishReason;
+          reasoning ||= Boolean(
+            x.choices?.[0]?.delta?.reasoning ||
+            x.choices?.[0]?.delta?.reasoning_content ||
+            x.message?.thinking ||
+            x.candidates?.[0]?.content?.parts?.some?.(
+              (part: { thought?: boolean }) => part.thought,
+            ),
+          );
+          if (finish && finish !== (gem ? "STOP" : "stop"))
+            throw incomplete(finishReason, reasoning);
+          const chunk = oll
+            ? x.message?.content
+            : gem
+              ? geminiText(x.candidates?.[0]?.content?.parts)
+              : ant
+                ? x.delta?.text
+                : x.choices?.[0]?.delta?.content;
+          if (typeof chunk === "string") {
+            text += chunk;
+            emit(chunk);
+          }
+          usage = x.usage ?? x.usageMetadata ?? x.eval_count ?? usage;
+          done ||= !!(
+            (oll && x.done === true) ||
+            (ant && x.type === "message_stop") ||
+            (gem && finish === "STOP")
+          );
         }
-        let x;
-        try {
-          x = JSON.parse(data);
-        } catch {
-          throw Error("Invalid provider JSON");
+        for await (const bytes of response.body) {
+          if ((total += bytes.length) > 500000) throw Error("Stream limit");
+          buf += decoder.decode(bytes, { stream: true });
+          const lines = buf.split("\n");
+          buf = lines.pop()!;
+          lines.forEach(line);
+          if (text.length > 32000) throw Error("Output limit");
         }
-        if (x.error) throw Error("Provider stream error");
-        const chunk = oll
-          ? x.message?.content
-          : gem
-            ? geminiText(x.candidates?.[0]?.content?.parts)
-            : ant
-              ? x.delta?.text
-              : x.choices?.[0]?.delta?.content;
-        if (typeof chunk === "string") {
-          text += chunk;
-          emit(chunk);
-        }
-        usage = x.usage ?? x.usageMetadata ?? x.eval_count ?? usage;
-        done ||= !!(
-          x.done ||
-          x.type === "message_stop" ||
-          x.candidates?.[0]?.finishReason === "STOP"
-        );
-      }
-      for await (const bytes of response.body) {
-        if ((total += bytes.length) > 500000) throw Error("Stream limit");
-        buf += decoder.decode(bytes, { stream: true });
-        const lines = buf.split("\n");
-        buf = lines.pop()!;
-        lines.forEach(line);
+        line(buf + decoder.decode());
         if (text.length > 32000) throw Error("Output limit");
-      }
-      line(buf + decoder.decode());
-      if (text.length > 32000) throw Error("Output limit");
-      if (!text || !done) throw Error("Incomplete model response");
-      return { text, usage };
+        if (!text || !done) throw incomplete(finishReason, reasoning);
+        return { text, usage };
+      });
     },
   };
 }
@@ -218,21 +241,24 @@ export async function localModels(base: string, signal: AbortSignal) {
     url.hash
   )
     throw Error("Choose a loopback Ollama server");
-  const r = await fetch(new URL("/api/tags", url), {
-    signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
-    redirect: "error",
+  return providerCall(signal, 10, async (deadline) => {
+    const r = await fetch(new URL("/api/tags", url), {
+      signal: deadline,
+      redirect: "error",
+    });
+    checkStatus(r);
+    if (!r.body) throw Error("Ollama unavailable");
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    let data = "";
+    for await (const part of r.body) {
+      data += decoder.decode(part, { stream: true });
+      if (data.length > 500000) throw Error("Too many models");
+    }
+    return z
+      .object({ models: z.array(z.object({ name: settings.shape.model })) })
+      .parse(JSON.parse(data + decoder.decode()))
+      .models.map((x) => x.name);
   });
-  if (!r.ok || !r.body) throw Error("Ollama unavailable");
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  let data = "";
-  for await (const part of r.body) {
-    data += decoder.decode(part, { stream: true });
-    if (data.length > 500000) throw Error("Too many models");
-  }
-  return z
-    .object({ models: z.array(z.object({ name: settings.shape.model })) })
-    .parse(JSON.parse(data + decoder.decode()))
-    .models.map((x) => x.name);
 }
 
 type Target = Pick<z.infer<typeof settings>, "provider" | "base">;
@@ -313,54 +339,52 @@ export async function listModels(
   const url = catalogUrl(target);
   if (target.provider === "Ollama" && !key)
     return localModels(target.base || "", signal);
-  const r = await fetch(url, {
-    headers: authHeaders(target.provider, key),
-    redirect: "error",
-    signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
-  });
-  if (!r.ok || !r.body)
-    throw Error(
-      "HTTP " +
-        r.status +
-        ". Check the key and endpoint or enter a model ID manually.",
-    );
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  let body = "";
-  for await (const chunk of r.body) {
-    body += decoder.decode(chunk, { stream: true });
-    if (body.length > 5000000)
-      throw Error("Model list too large. Enter a model ID manually.");
-  }
-  let data: unknown;
-  try {
-    data = JSON.parse(body + decoder.decode());
-  } catch {
-    throw Error("Invalid model list. Enter a model ID manually.");
-  }
-  const parsed = z
-    .object({
-      models: z
-        .array(
-          z.object({
-            name: z.string(),
-            supportedGenerationMethods: z.array(z.string()).optional(),
-          }),
-        )
-        .optional(),
-      data: z.array(z.object({ id: z.string() })).optional(),
-    })
-    .safeParse(data);
-  if (!parsed.success)
-    throw Error("Unrecognized model list. Enter a model ID manually.");
-  const ids =
-    target.provider === "Gemini" || target.provider === "Ollama"
-      ? (parsed.data.models ?? [])
-          .filter(
-            (m) =>
-              !m.supportedGenerationMethods ||
-              m.supportedGenerationMethods.includes("generateContent"),
+  return providerCall(signal, 20, async (deadline) => {
+    const r = await fetch(url, {
+      headers: authHeaders(target.provider, key),
+      redirect: "error",
+      signal: deadline,
+    });
+    checkStatus(r);
+    if (!r.body) throw Error("Missing model list. Enter a model ID manually.");
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    let body = "";
+    for await (const chunk of r.body) {
+      body += decoder.decode(chunk, { stream: true });
+      if (body.length > 5000000)
+        throw Error("Model list too large. Enter a model ID manually.");
+    }
+    let data: unknown;
+    try {
+      data = JSON.parse(body + decoder.decode());
+    } catch {
+      throw Error("Invalid model list. Enter a model ID manually.");
+    }
+    const parsed = z
+      .object({
+        models: z
+          .array(
+            z.object({
+              name: z.string(),
+              supportedGenerationMethods: z.array(z.string()).optional(),
+            }),
           )
-          .map((m) => m.name.replace(/^models\//, ""))
-      : (parsed.data.data ?? []).map((m) => m.id);
-  return [...new Set(ids.filter((id) => modelId.safeParse(id).success))];
+          .optional(),
+        data: z.array(z.object({ id: z.string() })).optional(),
+      })
+      .safeParse(data);
+    if (!parsed.success)
+      throw Error("Unrecognized model list. Enter a model ID manually.");
+    const ids =
+      target.provider === "Gemini" || target.provider === "Ollama"
+        ? (parsed.data.models ?? [])
+            .filter(
+              (m) =>
+                !m.supportedGenerationMethods ||
+                m.supportedGenerationMethods.includes("generateContent"),
+            )
+            .map((m) => m.name.replace(/^models\//, ""))
+        : (parsed.data.data ?? []).map((m) => m.id);
+    return [...new Set(ids.filter((id) => modelId.safeParse(id).success))];
+  });
 }

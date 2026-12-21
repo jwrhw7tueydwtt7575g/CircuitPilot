@@ -6,19 +6,19 @@
   <a href="docs/RELEASE.md"><img src="docs/media/preview.svg" alt="Preview 0.1.0-alpha.1"></a>
   <a href="docs/COMPATIBILITY.md"><img src="docs/media/ide.svg" alt="Arduino IDE 2.3.11"></a>
   <a href="docs/COMPATIBILITY.md"><img src="docs/media/cli.svg" alt="Arduino CLI 1.6.0"></a>
-  <a href="docs/TEST_REPORT.md#cross-platform-verification"><img src="docs/media/gate.svg" alt="Public archive gate, 136 tests passed"></a>
+  <a href="docs/TEST_REPORT.md#pasted-arduino-ide-errors"><img src="docs/media/gate.svg" alt="Public archive gate, 151 tests passed"></a>
 </p>
 
 <p align="center">
   <strong><a href="https://circuitpilot.vercel.app/downloads/circuitpilot-0.1.0-alpha.1.vsix">Download the VSIX</a></strong> ·
-  <a href="https://circuitpilot.vercel.app/#how-it-works">Watch the 30-second illustrated Debug walkthrough</a> ·
+  <a href="https://circuitpilot.vercel.app/#how-it-works">Watch the two-minute Arduino IDE walkthrough</a> ·
   <a href="https://circuitpilot.vercel.app/#tour">Explore the tour</a> ·
   <a href="https://circuitpilot.vercel.app/">Website</a>
 </p>
 
 CircuitPilot opens beside your sketch in Arduino IDE. Ask what the code does, review a proposed edit line by line, then compile it with Arduino CLI. For Uno Blink, you can check the resulting firmware against a simulated serial timing requirement before touching a board.
 
-**Start locally.** Reading, comment previews, compilation and simulation work without a model key. Without pasted errors, Debug compiles locally first. A clean build finishes without contacting a model. Ask, Agent and optional compiler repairs use Command Code after confirmation. The extension has no upload, flashing or serial monitor command.
+**Start locally.** Reading, comment previews, compilation and simulation work without a model key. Without pasted errors, Debug compiles locally first. A clean build finishes without contacting a model. Ask, Agent and optional compiler repairs use the selected model after confirmation. The website download still uses Command Code only. The extension has no upload, flashing or serial monitor command.
 
 [Install](#install-on-linux-windows-and-macos) · [Try Blink](#try-blink) · [Features](#choose-an-action) · [Privacy](#model-and-privacy) · [Evidence](#what-was-tested) · [Development](#build-from-source) · [Troubleshooting](#troubleshooting)
 
@@ -66,14 +66,14 @@ void loop() {
 
 Tested on **Ubuntu 24.04.5 x64** with **Arduino IDE 2.3.11**. Use a disposable profile and a non-sensitive sketch. The CLI, cores, simulators and model are separate from the extension.
 
-**Windows and macOS IDE acceptance is NOT_RUN.** The [public preview](docs/RELEASE.md#public-portability-preview) includes the portability changes. Follow the [native test checklist](docs/COMPATIBILITY.md#native-acceptance) before relying on either platform. Use a saved main sketch such as `Blink/Blink.ino` with no other build inputs. LF and CRLF are supported.
+**Windows and macOS IDE acceptance is NOT_RUN.** The [public preview](docs/RELEASE.md#local-evaluation-build) includes the portability changes. Follow the [native test checklist](docs/COMPATIBILITY.md#native-acceptance) before relying on either platform. Use a saved main sketch such as `Blink/Blink.ino` with no other build inputs. LF and CRLF are supported.
 
 ### 1. Verify the preview
 
-[Download CircuitPilot 0.1.0-alpha.1](https://circuitpilot.vercel.app/downloads/circuitpilot-0.1.0-alpha.1.vsix) · **160,583 bytes** · publisher ID `local-preview`. On Linux run this in the download directory and stop unless it reports `OK`.
+[Download CircuitPilot 0.1.0-alpha.1](https://circuitpilot.vercel.app/downloads/circuitpilot-0.1.0-alpha.1.vsix) · **162,031 bytes** · publisher ID `local-preview`. On Linux run this in the download directory and stop unless it reports `OK`.
 
 ```sh
-echo "067fad5bc23faf390c6c4c457fd3bfea5f5220c13a8441572114285fd488ccbc  circuitpilot-0.1.0-alpha.1.vsix" | sha256sum -c -
+echo "5e3968d07a6075c13b22b7e9b8e86019b908970033dd055d18b7d487feeb8de9  circuitpilot-0.1.0-alpha.1.vsix" | sha256sum -c -
 ```
 
 On macOS use `shasum -a 256 circuitpilot-0.1.0-alpha.1.vsix`. On Windows use PowerShell `Get-FileHash .\circuitpilot-0.1.0-alpha.1.vsix -Algorithm SHA256`. Check the full digest above and the byte count for this public download. Version labels are shared across builds.
@@ -100,7 +100,7 @@ Restart the IDE, open your sketch and open the command palette (**Ctrl+Shift+P**
 
 ## Choose an action
 
-**Local build only · Arduino IDE errors.** The [public preview](#what-was-tested) predates this feature. In the [new local build](docs/RELEASE.md#local-evaluation-build), open **Assistant → Arduino IDE errors** and paste up to 8,000 characters from Output. Review paths and secrets before choosing **Send**. Recognized secrets are masked. **Clear** removes the paste. Collapsing the field keeps it included.
+**Arduino IDE errors.** In the [public preview](docs/RELEASE.md#local-evaluation-build), open **Assistant → Arduino IDE errors** and paste up to 8,000 characters from Output. Review paths and secrets before choosing **Send**. Recognized secrets are masked. **Clear** removes the paste. Collapsing the field keeps it included.
 
 - **Ask** explains the error without editing. The task, pasted errors, sketch and prompt instructions must fit within 32,000 characters.
 - **Debug** uses the paste for its first repair request and skips the initial compile. Leave it empty to compile first and finish locally on a clean build.
@@ -132,14 +132,32 @@ Restart the IDE, open your sketch and open the command palette (**Ctrl+Shift+P**
 
 Static outcomes are `NO_DETECTED_CONFLICT`, `BLOCKED`, `UNKNOWN` and `UNSUPPORTED`. Physical verification remains `NOT_RUN`.
 
+## Local build checks
+
+See [the robustness report](docs/TEST_REPORT.md#robustness-checks--2026-12-21) for live provider results, failures and panel audits. The [extension guide](packages/extension/README.md#reliability-and-cleanup) covers per-sketch model selection, slow builds and confirmed cleanup. These changes are separate from the public evaluation download.
+
+## Circuit diagrams · local build
+
+The [website preview](#what-was-tested) predates SVGs and provider switching. Build this checkout with `npm run verify` to use both features. Open a saved, single-file Uno R3 sketch and choose **Hardware**.
+
+1. Enter external components, digital pin numbers and logic voltage. This works offline. Alternatively, expand **Suggest parts with AI**, describe the wiring and approve sending the request and filtered sketch. Review the suggested rows and confirm before replacing existing entries. A suggestion cannot export a file.
+2. Choose **Check Wiring** or **Generate Circuit**. Generation always checks the active sketch. Only a nonempty configuration with no detected conflict produces a diagram.
+3. Choose **Export Image** and confirm the sketch directory. The extension creates a new `CircuitPilot-<timestamp>.svg` with a unique suffix if needed. Save and regenerate after edits.
+
+![Example generated by the packaged extension with an external LED, DHT11 and Adafruit BME280](docs/media/uno-circuit.svg)
+
+The repeated Uno labels refer to one board. The example uses a 330 Ω series resistor for an external LED, a bare [four-pin DHT11](https://learn.adafruit.com/dht/connecting-to-a-dhtxx-sensor) with a 10 kΩ pull-up and a [5 V compatible Adafruit BME280 breakout](https://learn.adafruit.com/adafruit-bme280-humidity-barometric-pressure-temperature-sensor-breakout/arduino-test) with SDA on 18 (A4) and SCL on 19 (A5). A bare BME280 is unsupported. Verify your actual components, polarity, pinout, current limits and common ground with power off. These are logical connections. Static checks do not establish physical safety or simulate the external circuit.
+
 ## Model and privacy
 
-Choose **Set API key** in the native masked prompt, then **Test connection**. Review the destination and confirm **Send**. A successful test returns `OK`. Provider charges may apply.
+In the local build open **Assistant → Setup → Choose provider**. Command Code offers DeepSeek V4 Flash and [V4.1 Flash](https://commandcode.ai/blog/deepseek-v4-1-flash-60-usage-is-now-permanent). For Gemini enter the model ID. For OpenRouter enter the vendor/model ID. Ollama lists installed models on `127.0.0.1:11434` and needs no key. Verify that the chosen model runs locally. Switching clears the previous session key. There is no automatic fallback.
+
+For cloud providers choose **Set API key** in the native masked prompt, then **Test connection**. Review the destination and confirm **Send**. A successful test returns `OK`. Provider charges may apply.
 
 | Setting | Behavior |
 | --- | --- |
-| Provider | Command Code only · `deepseek/deepseek-v4-flash` |
-| Fixed non-streaming endpoint | `https://api.commandcode.ai/provider/v1/chat/completions` |
+| Website preview provider | Command Code only · `deepseek/deepseek-v4-flash` |
+| Command Code endpoint | `https://api.commandcode.ai/provider/v1/chat/completions` |
 | Key lifetime | Panel memory only. **Forget key** or close the panel to clear it. |
 | One-run port check | Agent and Debug can scan once with permission. Declining resets the checkbox. Addresses and device names stay local. Only the count and board match can be shared after separate approval. |
 | Agent sharing | One consent prompt covers up to six calls, including subsequent source and compiler errors. Each edit still requires approval. |
@@ -151,16 +169,16 @@ Never put credentials in the task, sketch or logs. Redaction can miss arbitrary 
 
 Earlier builds share the version label `0.1.0-alpha.1`. Verify the full SHA-256 above before installing.
 
-| Evidence for the 160,583-byte public preview | Status | Scope |
+| Evidence for the 162,031-byte public preview | Status | Scope |
 | --- | --- | --- |
-| Automated gate | PASS | 136 passed, 2 legacy Ollama cases skipped with real CLI, ESP32 and simulation enabled. Typecheck, lint, build, packaging and inspection passed. |
+| Automated gate | PASS | 151 passed, 2 legacy Ollama cases skipped with real CLI, ESP32 and simulation enabled. Typecheck, lint, build, packaging and inspection passed. |
 | Ubuntu IDE 2.3.11 | PASS | Panel, Build and Debug harness on Blink with unchanged source. An earlier panel check at 391 px passed in both themes. |
 | Local DHT library checks on the previous preview | PASS | Median fell from 401 ms to 205 ms across seven runs per build in the isolated CLI profile. |
 | Live Command Code | NOT_RUN | Request, latency and live 401/429 handling. End-to-end testing passed only on an earlier 147,175-byte archive. |
 | Other environments | NOT_RUN | Physical boards, upload, serial, Nano ESP32 GUI, Windows, macOS and hosted CI. |
 | Formal release | BLOCKED | License, publisher, repository decisions and wider acceptance remain open. |
 
-The [20/20 benchmark](docs/BENCHMARK.md) uses scripted cases. [Public preview evidence](docs/TEST_REPORT.md#cross-platform-verification) · [Compatibility](docs/COMPATIBILITY.md) · [Release notes](docs/RELEASE.md)
+The [20/20 benchmark](docs/BENCHMARK.md) uses scripted cases. [Public preview evidence](docs/TEST_REPORT.md#pasted-arduino-ide-errors) · [Compatibility](docs/COMPATIBILITY.md) · [Release notes](docs/RELEASE.md)
 
 ## Build from source
 
@@ -178,7 +196,7 @@ npm run benchmark
 
 The verification command builds and packages `artifacts/circuitpilot.vsix`. Packaging may change the digest. Keep each archive with its own checksum. The public checksum above applies only to the downloaded preview.
 
-The [OS matrix](docs/COMPATIBILITY.md) explains real CLI checks and host testing. `npm test` scans only `tests/` so disposable copies under `artifacts/` cannot duplicate benchmark cases. The local Linux gate passed 136 tests with two optional legacy cases skipped. See [cross-platform verification](docs/TEST_REPORT.md#cross-platform-verification).
+The [OS matrix](docs/COMPATIBILITY.md) explains real CLI checks and host testing. `npm test` scans only `tests/` so disposable copies under `artifacts/` cannot duplicate benchmark cases. The local Linux gate passed 151 tests with two optional legacy cases skipped. See [preview verification](docs/TEST_REPORT.md#pasted-arduino-ide-errors).
 
 [Package guide](packages/README.md) · [Architecture](docs/ARCHITECTURE.md) · [Website guide](website/README.md) · [Changelog](CHANGELOG.md)
 
