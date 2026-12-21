@@ -1,8 +1,21 @@
 // Never display remote error bodies, raw network exceptions, or reasoning text.
 export class ProviderError extends Error {}
-export function checkStatus(response: Response) {
+export function checkStatus(response: Response, provider = "Command Code") {
   if (response.ok) return;
   const prefix = "HTTP " + response.status;
+  if (provider === "Gemini" && response.status === 400)
+    throw new ProviderError(
+      prefix +
+        " · Gemini rejected the request. Check the model ID, request size and API key using Set API key.",
+    );
+  if (
+    provider === "Ollama" &&
+    (response.status === 401 || response.status === 403)
+  )
+    throw new ProviderError(
+      prefix +
+        " · Local model access denied. Check the loopback Ollama service and installed model. CircuitPilot sends no key to Ollama.",
+    );
   if (response.status === 401 || response.status === 403)
     throw new ProviderError(
       prefix + " · Access denied. Use Set API key and check model access.",

@@ -98,7 +98,7 @@ pre{font:13px/1.6 var(--vscode-editor-font-family,monospace);white-space:pre-wra
 #details pre{font-size:12px}
 #review{margin-top:12px}
 #results:empty{display:none}
-@media(max-width:575px){nav button{flex-direction:column;gap:3px;padding:7px 1px;font-size:12px}.row{gap:8px;padding:11px}.identity{width:100%}.composer button{flex:1}.brand{font-size:17px}textarea{min-height:92px}.meta{column-gap:10px}.row .actions{width:100%}}
+@media(max-width:575px){nav button{flex-direction:column;gap:3px;padding:7px 1px;font-size:12px}.row{gap:8px;padding:11px}.identity{width:100%}.composer button{flex:1 0 auto;padding-inline:7px;gap:5px;white-space:nowrap}.brand{font-size:17px}textarea{min-height:92px}.meta{column-gap:10px}.row .actions{width:100%}}
 @media(max-width:315px){nav{display:grid;grid-template-columns:1fr 1fr}header{padding:8px 0}.brand svg{width:25px;height:25px}.status{display:none}.row>.dot{display:none}.row button{flex:auto}}
 html{scroll-padding-top:76px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

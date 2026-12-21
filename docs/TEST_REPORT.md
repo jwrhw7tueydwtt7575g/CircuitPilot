@@ -155,14 +155,14 @@ Automated coverage includes fixture HTTP transport, provider selection, credenti
 
 ## Robustness checks · 2026-12-21
 
-The original 169,261-byte archive passed inspection and SHA-256 verification before changes. The baseline real-tool gate passed 160 tests with two skips. The updated Linux gate passed 203 tests with two legacy skips, including AVR and ESP32 compilation and Uno simulation. Both scripted benchmarks passed 20/20. See [local archive identifiers](RELEASE.md#unpublished-circuit-build).
+The original 169,261-byte archive passed inspection and SHA-256 verification before changes. The baseline real-tool gate passed 160 tests with two skips. The updated Linux gate passed 204 tests with two legacy skips, including AVR and ESP32 compilation and Uno simulation. Both scripted benchmarks passed 20/20. See [local archive identifiers](RELEASE.md#unpublished-circuit-build).
 
 | Exercise | Evidence and limits |
 |---|---|
 | Ollama · qwen2.5-coder:1.5b | PASS for connection, Ask, Agent with a compiled Blink edit, cancellation and a diagram from a wiring suggestion. The first suggestion failed validation. The successful run used structured output. |
 | OpenRouter · liquid/lfm-3-1.7b:free | PASS for connection, Ask, cancellation and a validated diagram. Live 429 responses occurred on wiring and Agent. A full Blink edit did not pass the exact-change check. A separate single-delay edit passed and compiled. |
 | Gemini and Command Code V4 / V4.1 Flash | BLOCKED for authenticated requests because keys were unavailable. Declining consent passed on all five routes. |
-| Error paths | Automated fixtures cover 401/403, 429, timeout, network failure, cancellation, key clearing and response filtering. Live 401/403, induced timeouts and network failures NOT_RUN. |
+| Error paths | Automated fixtures cover 401/403, 429, timeout, network failure, cancellation, key clearing and response filtering. With deliberately invalid test credentials, OpenRouter and both Command Code routes returned 401. Gemini returned 400, which led to a targeted model and key hint verified by a fixture. All cloud provider switches cleared the test credential. The Ollama adapter reported a real connection refusal after service shutdown. A stalled loopback response timed out after 90.003 seconds with one request. Live 403 and induced cloud timeouts or outages NOT_RUN. |
 | Panel | PASS for 24 Chromium views across 320 and 391 px, light, dark and forced colors. Zero axe violations. Lighthouse reported 100 accessibility and 100 performance for a standalone initial view. Native screen reader and whole-IDE performance tests NOT_RUN. |
 
 Live checks used synthetic sketches, a scripted host with the extension dispatcher and real provider requests. They do not establish native IDE acceptance. The local Ollama run used a cached model and a temporary runtime. Full Ollama distribution checksum verification was unavailable. No hardware was connected or flashed.

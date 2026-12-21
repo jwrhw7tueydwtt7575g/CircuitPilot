@@ -164,6 +164,13 @@ async function run() {
           await p.click('[data-page="' + view + '"]');
           assert(await p.isVisible("#" + view));
           if (view === "assistant") {
+            assert(
+              await p.evaluate(() =>
+                Array.from(document.querySelectorAll(".composer button")).every(
+                  (b) => b.scrollWidth <= b.clientWidth && b.offsetHeight < 45,
+                ),
+              ),
+            );
             await p.click('[data-action="read"]');
             await p.waitForFunction(() =>
               document.querySelector("#output").textContent.includes("PULSE"),
@@ -197,6 +204,7 @@ async function run() {
             ))
           )
             issues.push({ label, overflow: true });
+          await p.evaluate(() => window.scrollTo(0, 0));
           await p.screenshot({
             path: path.join(artifacts, label + ".png"),
             fullPage: true,

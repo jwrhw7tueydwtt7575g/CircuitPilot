@@ -25,7 +25,7 @@ for (const provider of [
           provider === "Ollama" ? "" : "fixture",
         );
   test.each([
-    [401, "Set API key"],
+    [401, provider === "Ollama" ? "Local model access denied" : "Set API key"],
     [403, "model access"],
     [429, "Retry after 17 seconds"],
     ["TimeoutError", "90 seconds"],
@@ -112,4 +112,14 @@ test("incomplete responses disclose reason categories only", async () => {
       }),
     ),
   ).toThrow(/Retry after \d+ seconds/);
+});
+
+test("Gemini invalid request suggests checking the model and key without exposing the response", async () => {
+  vi.stubGlobal("fetch", async () => new Response("private", { status: 400 }));
+  const result = modelAdapter(
+    { provider: "Gemini", model: "gemini-test" },
+    "fixture",
+  ).chat("hello", new AbortController().signal, () => {});
+  await expect(result).rejects.toThrow(/HTTP 400 .*model ID.*Set API key/);
+  await expect(result).rejects.not.toThrow("private");
 });

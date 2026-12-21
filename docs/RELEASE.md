@@ -12,7 +12,7 @@ Start with a minimal documentation change describing supported external plugin d
 
 ## Unpublished circuit build
 
-The robustness build at `artifacts/circuitpilot.vsix` is 174,217 bytes, SHA-256 `ca9934543a6ce2602b7bb8c6beaa881bc03edd723fc3e3b2b8b0c923a2142a6b`. It has not been released. Rebuilding may change the archive digest.
+The robustness build at `artifacts/circuitpilot.vsix` is 174,311 bytes, SHA-256 `c6da2505d9a0d27d1f324b1f9d1a7b893b0d4e7cc74c5b729337cd1d60db5489`. It has not been released. Rebuilding may change the archive digest.
 
 The retained baseline at `artifacts/robust/original/circuitpilot.vsix` with diagrams and provider selection is 169,261 bytes, SHA-256 `dd87c63f6d467143b45975fe09b3188e51e0435bf49d725628d4d6f902b1dad2`. It shares the public version label. Keep the archives distinct.
 

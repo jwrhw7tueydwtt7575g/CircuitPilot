@@ -613,9 +613,7 @@ export async function activate(ctx: v.ExtensionContext) {
               controller.signal.aborted
                 ? "Stopped"
                 : e instanceof Error
-                  ? /^HTTP (401|403)/.test(e.message)
-                    ? "Access denied. Use Set API key and check model access."
-                    : e.message
+                  ? e.message
                   : "Connection failed",
             );
           const error = controller.signal.aborted

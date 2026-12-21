@@ -153,7 +153,7 @@ export function modelAdapter(
           redirect: "error",
           signal: deadline,
         });
-        checkStatus(response);
+        checkStatus(response, p);
         if (!response.body) throw incomplete(null, false);
         let finishReason: unknown,
           reasoning = false;
@@ -246,7 +246,7 @@ export async function localModels(base: string, signal: AbortSignal) {
       signal: deadline,
       redirect: "error",
     });
-    checkStatus(r);
+    checkStatus(r, "Ollama");
     if (!r.body) throw Error("Ollama unavailable");
     const decoder = new TextDecoder("utf-8", { fatal: true });
     let data = "";
@@ -345,7 +345,7 @@ export async function listModels(
       redirect: "error",
       signal: deadline,
     });
-    checkStatus(r);
+    checkStatus(r, target.provider);
     if (!r.body) throw Error("Missing model list. Enter a model ID manually.");
     const decoder = new TextDecoder("utf-8", { fatal: true });
     let body = "";
