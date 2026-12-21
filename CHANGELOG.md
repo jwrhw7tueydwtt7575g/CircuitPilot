@@ -1,12 +1,20 @@
 # Changes
 
+## Unpublished local build
+
+- Model selection follows the sketch. Requests surface timeouts and rate limits. Wiring suggestions require approval to replace populated rows.
+- Builds report lock ownership, preserve the first failure and normalize colored diagnostics. Legacy output cleanup requires confirmation.
+
+- Hardware generates offline Uno SVGs and exports new files after review. Optional wiring suggestions use the selected model.
+- Assistant supports Gemini, OpenRouter, local Ollama and Command Code DeepSeek V4 or V4.1 Flash. Switching clears the previous key.
+
 ## 0.1.0-alpha.1 · evaluation preview
 
-The [downloadable archive](https://circuitpilot.vercel.app/#download) is the 160,583-byte preview with SHA-256 `067fad5bc23faf390c6c4c457fd3bfea5f5220c13a8441572114285fd488ccbc`. Earlier builds share this version label. See the [release notes](docs/RELEASE.md).
+The [downloadable archive](https://circuitpilot.vercel.app/#download) is the 162,031-byte preview with SHA-256 `5e3968d07a6075c13b22b7e9b8e86019b908970033dd055d18b7d487feeb8de9`. Earlier builds share this version label. See the [release notes](docs/RELEASE.md).
 
-### Local build · pasted compiler errors
+### Pasted compiler errors
 
-Assistant accepts up to 8,000 characters from Arduino IDE Output for Ask, Debug and Agent. Sharing requires confirmation. Debug skips the initial compile when errors are supplied. Later repairs use local build results. Clear removes the paste. The downloadable preview below retains the compile-first workflow.
+Assistant accepts up to 8,000 characters from Arduino IDE Output for Ask, Debug and Agent. Sharing requires confirmation. Debug skips the initial compile when errors are supplied. Later repairs use local build results. Clear removes the paste. Watch the [two-minute walkthrough](https://circuitpilot.vercel.app/#how-it-works).
 
 ### Public preview
 
@@ -14,7 +22,7 @@ The portability update handles Windows compiler paths and COM names, macOS direc
 
 In the previous preview, local DHT library checks fell from 401 ms to 205 ms median over seven runs per build. Model latency remains unmeasured. Exact patches support CRLF, and the panel avoids streaming cumulative compiler JSON.
 
-Debug compiles before requesting help. Agent stops on repeated proposals, reports completion and optionally checks ports once with permission.
+Without pasted errors, Debug compiles before requesting help. Agent stops on repeated proposals, reports completion and optionally checks ports once with permission.
 
 Responsive Assistant, Build, Hardware and History views with live setup guidance, inline diagnostics and expandable technical reports.
 

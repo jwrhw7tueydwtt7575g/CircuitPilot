@@ -1,9 +1,11 @@
+import { ProviderError } from "../providers/errors";
+import { modelJson } from "../providers/json";
 import { pathKey, portableBasename } from "./paths";
 import { ToolError } from "../arduino-tools/preflight";
 import { randomUUID } from "node:crypto";
 import { fresh, hash, type Context } from "./context";
 import { proposal, redact, type ModelAdapter } from "../providers";
-import { dependencies } from "../arduino-tools/cli";
+import { cliTimeout, dependencies } from "../arduino-tools/cli";
 import type { build } from "../arduino-tools/build";
 export type Stage =
   | "DISCOVER"
@@ -70,7 +72,10 @@ export function patch(text: string, find: string, replacement: string) {
   return text.replace(find, () => replacement);
 }
 export async function run(task: string, r: Runtime, cancel: AbortSignal) {
-  const signal = AbortSignal.any([cancel, AbortSignal.timeout(300000)]);
+  const signal = AbortSignal.any([
+    cancel,
+    AbortSignal.timeout(Math.max(300000, cliTimeout() + 120000)),
+  ]);
   const id = randomUUID(),
     seen = new Set<string>();
   let tokens = 0;
@@ -212,7 +217,7 @@ export async function run(task: string, r: Runtime, cancel: AbortSignal) {
         );
       const output = await r.model.chat(prompt, signal, () => {}, true);
       signal.throwIfAborted();
-      const p = proposal.parse(JSON.parse(output.text));
+      const p = proposal.parse(modelJson(output.text));
       if (typeof output.usage === "number") tokens += output.usage;
       if (p.find === "@sketch") {
         p.find = c.text;
@@ -270,6 +275,12 @@ export async function run(task: string, r: Runtime, cancel: AbortSignal) {
     return stage("FAILED", "Repair limit");
   } catch (e) {
     if (cancel.aborted) return stage("CANCELLED", "Stopped by user");
+    if (
+      e instanceof Error &&
+      e.name === "TimeoutError" &&
+      e.message.startsWith("Arduino CLI timed out after ")
+    )
+      return stage("FAILED", e.message);
     if (signal.aborted || (e instanceof Error && e.name === "TimeoutError"))
       return stage(
         "FAILED",
@@ -280,6 +291,7 @@ export async function run(task: string, r: Runtime, cancel: AbortSignal) {
       ["Declined", "Key entry cancelled"].includes(e.message)
     )
       return stage("PAUSED", e.message);
+    if (e instanceof ProviderError) return stage("FAILED", e.message);
     if (e instanceof ToolError) return stage("PAUSED", e.message);
     return stage(
       "FAILED",

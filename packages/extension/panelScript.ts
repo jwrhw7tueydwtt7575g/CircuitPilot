@@ -21,11 +21,24 @@ ideErrors.addEventListener("paste",event=>{
 });
 let page="assistant", busy=false, resultPage=page;
 function send(action){
- const fields=Object.fromEntries(all('[name]').filter(x=>x.type!=='checkbox'||x.checked).map(x=>[x.name,x.value]));
+ const fields=Object.fromEntries(all('input[name],textarea[name],select[name]').filter(x=>x.type!=='checkbox'||x.checked).map(x=>[x.name,x.value]));
+ if(action!=="suggestwiring")delete fields.circuitprompt;
  if(!["ask","agent","debug"].includes(action))delete fields.ideerrors;
  if(action==="agent"||action==="debug")document.querySelector('[name=scanports]').checked=false;
  api.postMessage({action,fields});
 }
+function circuit(value){
+ const img=el("diagram");
+ img.hidden=el("nets").hidden=!value;
+ button("exportimage").disabled=busy||!value;
+ if(!value){img.removeAttribute("src");el("nets").textContent="";return}
+ img.src="data:image/svg+xml;base64,"+value;
+ el("nets").textContent=all("#hardware select").filter(x=>x.value).map(x=>{
+   const pin=Number(document.querySelector('[name=pin'+x.name.slice(-1)+']').value);
+   return x.value+" → "+(pin>=14?"A"+(pin-14):"D"+pin);
+ }).join("\n");
+}
+el("hardware").addEventListener("input",()=>circuit(""));
 function navigate(next){
  page=next;
  all('.page').forEach(s=>s.hidden=s.id!==next);
@@ -44,7 +57,10 @@ function notice(value,error=false){
  fix.hidden=!target;
  fix.textContent=target?button(target).textContent:"";
  fix.onclick=target?()=>start(target):null;
- if(value&&page===resultPage)el('notice').scrollIntoView({block:"nearest"});
+ if(value&&page===resultPage){
+   const target=page==="hardware"&&!error&&!el("diagram").hidden?el("diagram"):el("notice");
+   target.scrollIntoView({block:"nearest"});
+ }
 }
 function render(id,value){
  el(id).textContent=value;
@@ -63,7 +79,7 @@ function start(next){
    el("details").open=false;
    el("raw").textContent="";
  }
- if(next==="clear"){ideErrors.value="";pasteState();el("connection").textContent="";el("review").hidden=true;}
+ if(next==="clear"){el("circuitprompt").value="";ideErrors.value="";pasteState();el("connection").textContent="";el("review").hidden=true;}
  if(["setapikey","forgetkey"].includes(next)){send(next);return}
  el("outputTitle").textContent=next==="ask"?"Answer":next==="read"?"Sketch":"Output";
  el("output").parentElement.classList.toggle("response",next==="ask");
@@ -78,14 +94,30 @@ document.addEventListener('keydown',e=>{
 function configured(id,done){
  el(id+"Row").classList.toggle("done",done);
  const count=all("#setup .done").length;
- el('setupCount').textContent=count===3?"Key, board and CLI selected":count+" of 3 configured";
+ el('setupCount').textContent=count===3?"Provider, board and CLI selected":count+" of 3 configured";
 }
 window.onmessage=({data:{id,value}})=>{
  switch(id){
+ case "diagram":circuit(value);break;
+ case "suggestion":{
+   const rows=JSON.parse(value);
+   all("#hardware tbody tr").forEach((row,i)=>{
+     row.querySelector("select").value=rows[i]?.component||"";
+     row.querySelector("[name^=pin]").value=rows[i]?.pin??"";
+     row.querySelector("[name^=volt]").value=rows[i]?.voltage??5;
+   });break;
+ }
+ case "connector":
+   el("identity").textContent=value;
+   el("providerName").textContent=value.split(" · ")[0];
+   button("setapikey").hidden=value.startsWith("Ollama · ");
+   break;
  case "progress":
    busy=value==="Working";el("progress").textContent=value;
    document.body.classList.toggle('busy',busy);
+   all("#hardware input,#hardware select,#hardware textarea").forEach(x=>x.disabled=busy);
    all('button').forEach(b=>b.disabled=busy&&b.id!=="stop");
+   button("exportimage").disabled=busy||el("diagram").hidden;
    el('stop').hidden=!busy;
    break;
  case "info":el("info").textContent=value;break;
@@ -95,7 +127,7 @@ window.onmessage=({data:{id,value}})=>{
    el("boardHelp").textContent=value?value+" · Change in the IDE toolbar.":"Use Select Board in the Arduino IDE toolbar.";
    configured("board",!!value);break;
  case "key":
-   button("forgetkey").hidden=!value;
+   button("forgetkey").hidden=!value||button("setapikey").hidden;
    el("key").textContent=value||"Set a session key for Ask and Agent.";
    configured("key",!!value);break;
  case "cli":

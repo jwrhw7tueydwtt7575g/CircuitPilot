@@ -51,7 +51,7 @@ small,.hint,.sub{color:var(--muted);font-size:12.5px;line-height:1.5}
 .composer{border-color:color-mix(in srgb,var(--accent) 49%,var(--line));overflow:hidden}
 .composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--tint)}
 textarea{display:block;width:100%;min-height:112px;resize:vertical;padding:14px;background:transparent;border:0;line-height:1.6;font-size:15px}
-.composer textarea:focus-visible{outline:none}
+.composer textarea:focus-visible{outline-offset:-3px}
 #ide-errors textarea{min-height:88px;font:12px/1.5 var(--vscode-editor-font-family,monospace);background:var(--soft);overflow-wrap:anywhere}
 #ide-errors textarea:focus-visible{outline-offset:-2px}
 #ide-errors .hint{margin:10px 14px}
@@ -77,6 +77,11 @@ summary{cursor:pointer;padding:12px 14px}
 summary span{font-weight:400;color:var(--muted);font-size:12px;margin-left:8px}
 details[open]>summary{border-bottom:1px solid var(--line)}
 input,select{padding:8px;border:1px solid var(--line);background:var(--bg);width:100%;border-radius:6px;min-width:0}
+#diagram{width:100%;display:block;border-radius:10px;margin-top:14px}
+#nets,.identity,#connection{overflow-wrap:anywhere;white-space:normal}
+#nets{white-space:pre-wrap}
+#hardware th:first-child{width:48%}
+#hardware .actions{margin:8px 0 15px}
 table{border-spacing:5px;table-layout:fixed;margin:10px -5px;width:calc(100% + 10px)}
 th{text-align:left;font-size:12px;color:var(--muted);font-weight:500}
 th:first-child{width:55%}
@@ -93,7 +98,11 @@ pre{font:13px/1.6 var(--vscode-editor-font-family,monospace);white-space:pre-wra
 #details pre{font-size:12px}
 #review{margin-top:12px}
 #results:empty{display:none}
-@media(max-width:575px){nav button{flex-direction:column;gap:3px;padding:7px 1px;font-size:12px}.row{gap:8px;padding:11px}.identity{width:100%}.composer button{flex:1}.brand{font-size:17px}textarea{min-height:92px}.meta{column-gap:10px}.row .actions{width:100%}}
+@media(max-width:575px){nav button{flex-direction:column;gap:3px;padding:7px 1px;font-size:12px}.row{gap:8px;padding:11px}.identity{width:100%}.composer button{flex:1 0 auto;padding-inline:7px;gap:5px;white-space:nowrap}.brand{font-size:17px}textarea{min-height:92px}.meta{column-gap:10px}.row .actions{width:100%}}
 @media(max-width:315px){nav{display:grid;grid-template-columns:1fr 1fr}header{padding:8px 0}.brand svg{width:25px;height:25px}.status{display:none}.row>.dot{display:none}.row button{flex:auto}}
-@media(forced-colors:active){button,nav button[aria-pressed=true],.composer,.box{border:1px solid ButtonText}}
+html{scroll-padding-top:76px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media(forced-colors:active){
+ :root,body.vscode-high-contrast{--bg:Canvas;--ink:CanvasText;--muted:CanvasText;--accent:LinkText;--primary:ButtonFace;--onprimary:ButtonText;--warn:CanvasText;--err:CanvasText}
+ button,nav button[aria-pressed=true],.composer,.box{border:1px solid ButtonText}}
 `;

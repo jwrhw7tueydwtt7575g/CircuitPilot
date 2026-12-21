@@ -171,6 +171,25 @@ export function validate(
       unknown.push("Dynamic pin line " + line);
       continue;
     }
+    const part = wires.find((w) => w.pin === pin)?.component;
+    if (part === "DHT11" && !m[1].startsWith("DHT"))
+      problems.push("DHT11 data pin used directly at line " + line);
+    if (
+      part === "DHT11" &&
+      /^\s*,\s*(?:DHT22|DHT21|AM230[12])\b/.test(
+        source.slice(m.index + m[0].length),
+      )
+    )
+      problems.push("DHT model mismatch line " + line);
+    if (
+      part === "LED+resistor" &&
+      (m[1] === "analogRead" ||
+        (m[1] === "pinMode" &&
+          /^\s*,\s*INPUT(?:_PULLUP)?\b/.test(
+            source.slice(m.index + m[0].length),
+          )))
+    )
+      problems.push("LED requires an output pin at line " + line);
     if (key === "LED_BUILTIN" && used.has(13))
       problems.push(
         "LED_BUILTIN conflicts with a declared component on D13 at line " +

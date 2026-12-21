@@ -1,3 +1,4 @@
+import { acquireProfile } from "./lock";
 import { canonicalDirectory, isInside } from "../agent-core/paths";
 import { trustedExecutable, verifyExecutable } from "./executable";
 import { ToolError, fqbn } from "./preflight";
@@ -125,6 +126,15 @@ export function cliExecutable(value: string) {
   return result;
 }
 
+export function cliTimeout(value = process.env.CP_CLI_TIMEOUT_MS) {
+  if (value === undefined) return 180000;
+  if (!/^\d+$/.test(value) || Number(value) < 1000 || Number(value) > 900000)
+    throw new ToolError(
+      "CP_CLI_TIMEOUT_MS must be an integer from 1000 to 900000 milliseconds.",
+    );
+  return Number(value);
+}
+
 export class Cli {
   readonly exe: string;
   readonly dir: string;
@@ -168,16 +178,8 @@ export class Cli {
     signal.throwIfAborted();
     const executable = verifyExecutable(this.exe, this.digest);
     const config = profile(this.dir);
-    const lock = path.join(this.dir, "busy");
-    try {
-      fs.mkdirSync(lock);
-    } catch (e) {
-      if (e instanceof Error && "code" in e && e.code === "EEXIST")
-        throw new ToolError(
-          "Arduino CLI profile is busy. Wait for the current operation to finish. After a crash, check for running CLI jobs before clearing the busy lock.",
-        );
-      throw e;
-    }
+    const timeout = cliTimeout();
+    const release = acquireProfile(this.dir);
     try {
       return await new Promise<{
         code: number | null;
@@ -198,22 +200,31 @@ export class Cli {
         let out = "",
           err = "",
           failure = "";
-        const stop = () => {
-          failure = signal.aborted
-            ? "CLI operation cancelled"
-            : "Arduino CLI timed out after 180 seconds.";
+        const fail = (reason: string) => {
+          if (failure) return;
+          failure = reason;
           child.kill("SIGKILL");
         };
-        const timer = setTimeout(stop, 180000);
+        const stop = () => fail("CLI operation cancelled");
+        const timer = setTimeout(
+          () =>
+            fail(
+              "Arduino CLI timed out after " +
+                timeout / 1000 +
+                " seconds. Set CP_CLI_TIMEOUT_MS up to 900000 for slow builds.",
+            ),
+          timeout,
+        );
         signal.addEventListener("abort", stop, { once: true });
         child.on("error", () => {
-          failure = "CLI launch failed";
+          failure ||= "CLI launch failed";
         });
+        let bytes = 0;
         for (const stream of [child.stdout, child.stderr])
           stream.setEncoding("utf8").on("data", (chunk: string) => {
-            if (out.length + err.length + chunk.length > 2000000) {
-              stop();
-              failure = "CLI output limit";
+            if (failure) return;
+            if ((bytes += Buffer.byteLength(chunk)) > 2000000) {
+              fail("CLI output limit");
               return;
             }
             if (stream === child.stdout) out += chunk;
@@ -230,7 +241,7 @@ export class Cli {
         });
       });
     } finally {
-      fs.rmdirSync(lock);
+      release();
     }
   }
 }

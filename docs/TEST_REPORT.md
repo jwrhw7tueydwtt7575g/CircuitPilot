@@ -100,7 +100,7 @@ The previous public download was the 158,001-byte `0.1.0-alpha.1` archive with S
 
 ## Cross-platform verification
 
-2026-12-19 · Ubuntu 24.04.5 x86_64, Node 24.21.0, npm 11.19.0. The [local evaluation build](RELEASE.md#local-evaluation-build) is 160,583 bytes. The previous preview above retains its original evidence and digest.
+2026-12-19 · Ubuntu 24.04.5 x86_64, Node 24.21.0, npm 11.19.0. The [portability build](RELEASE.md#earlier-portability-preview) is 160,583 bytes. The previous preview above retains its original evidence and digest.
 
 | Check | Result | Scope and evidence |
 |---|---|---|
@@ -131,13 +131,42 @@ node scripts/inspect.mjs --check
 
 ### Live portability preview
 
-On 2026-12-19 the public download matched the 160,583-byte [evaluation archive](RELEASE.md#local-evaluation-build). PASS for all ten HTTP responses, byte comparisons, both download buttons, video playback, seek and resume, 320/390/1440 px layouts and 390 px without JavaScript. See `artifacts/website/crossos/live.log` and `artifacts/website/crossos/live/`. These are website checks. Native extension acceptance on Windows and macOS remains NOT_RUN.
+On 2026-12-19 the public download matched the 160,583-byte [evaluation archive](RELEASE.md#earlier-portability-preview). PASS for all ten HTTP responses, byte comparisons, both download buttons, video playback, seek and resume, 320/390/1440 px layouts and 390 px without JavaScript. See `artifacts/website/crossos/live.log` and `artifacts/website/crossos/live/`. These are website checks. Native extension acceptance on Windows and macOS remains NOT_RUN.
 
 ## Pasted Arduino IDE errors
 
-2026-12-19 · Ubuntu 24.04.5 x86_64 · [local evaluation archive](RELEASE.md#local-evaluation-build). The public portability preview is unchanged.
+2026-12-19 · Ubuntu 24.04.5 x86_64 · [public evaluation archive](RELEASE.md#local-evaluation-build).
 
 - **PASS** for 50 focused tests across seven files. Offline provider and host fixtures covered normalization, masking, raw and combined length limits, consent scopes, Test connection isolation, decline, approval, stale evidence, cancellation, repeated sketches and no-change outcomes. Debug skips the initial build only for a nonempty paste. Agent and Debug use local diagnostics after an approved edit. Checked history and panel messages for pasted content.
 - **PASS** for the four-view webview markup and script in offline Chromium at 391 px in both themes with a simulated host message bridge. Checked initial collapse, paste rejection above 8,000 characters, field routing, Clear and horizontal fit. Screenshots and harness in `artifacts/ide-errors/{dark.png,light.png,check.cjs,panel.log}`.
 - **PASS** typecheck, lint, default tests (148 passed, 5 optional skips) and full gate (151 passed, 2 legacy Ollama skips). The real tool checks cover AVR and Nano ESP32 compilation, Uno simavr and the timing helper. The scripted benchmark passed 20/20. VSIX packaging, inspection and checksum passed. Evidence in `artifacts/ide-errors.log`, `artifacts/ide-errors/` and `artifacts/results.json`.
-- **NOT_RUN** for this archive in the real Arduino IDE GUI, live Command Code, physical hardware, native Windows/macOS and hosted CI. A passing isolated CLI build cannot confirm resolution in the IDE profile that produced a pasted error.
+- **PASS** in Ubuntu Arduino IDE 2.3.11 for consent declines, final Verify and three simulated PULSE lines. Approved edits used scripted replies in a separate test copy. See `artifacts/film/`.
+- **NOT_RUN** for live Command Code, physical hardware, native Windows/macOS and hosted CI. A passing isolated CLI build cannot confirm resolution in the IDE profile that produced a pasted error.
+
+## Two-minute website demo · 2026-12-19
+
+PASS for the live 162,031-byte preview, both download buttons, all ten public files, MP4 range requests, playback, seek, resume and completion in Chromium. Desktop, mobile, no-JS and responsive checks passed. The supplied MP4 matches production byte for byte. Chromium reports 120 seconds, while GStreamer discovery reports 216.441 seconds. Old WebM and poster returned 404. Evidence in `artifacts/website/marketing/`.
+
+## Uno diagrams and provider selection · local build
+
+2026-12-19 · Ubuntu Arduino IDE 2.3.11 under Xvfb. The packaged extension generated the [sample SVG](media/uno-circuit.svg) from four manual rows in a disposable Blink workspace. The exported bytes matched the preview, the sketch was unchanged, and a duplicate pin cleared the preview and blocked generation. The IDE listed all connectors, switched to Command Code V4.1 Flash and declined a test request. Real loopback Ollama discovery returned zero models. No model installation, remote inference or hardware writes. See `artifacts/circuits/ide.log`, `diagram.png` and `preview.png`.
+
+Automated coverage includes fixture HTTP transport, provider selection, credential clearing, truncated responses, untrusted suggestion parsing, voltage and pin conflicts and exclusive file creation. 56 focused tests passed. Default suite 157 passed, 5 skipped. Full CLI gate 160 passed, 2 legacy skips. Live responses, AI-generated suggestions end to end, physical wiring and native Windows/macOS acceptance NOT_RUN.
+
+## Robustness checks · 2026-12-21
+
+The original 169,261-byte archive passed inspection and SHA-256 verification before changes. The baseline real-tool gate passed 160 tests with two skips. The updated Linux gate passed 204 tests with two legacy skips, including AVR and ESP32 compilation and Uno simulation. Both scripted benchmarks passed 20/20. See [local archive identifiers](RELEASE.md#unpublished-circuit-build).
+
+| Exercise | Evidence and limits |
+|---|---|
+| Ollama · qwen2.5-coder:1.5b | PASS for connection, Ask, Agent with a compiled Blink edit, cancellation and a diagram from a wiring suggestion. The first suggestion failed validation. The successful run used structured output. |
+| OpenRouter · liquid/lfm-3-1.7b:free | PASS for connection, Ask, cancellation and a validated diagram. Live 429 responses occurred on wiring and Agent. A full Blink edit did not pass the exact-change check. A separate single-delay edit passed and compiled. |
+| Gemini and Command Code V4 / V4.1 Flash | BLOCKED for authenticated requests because keys were unavailable. Declining consent passed on all five routes. |
+| Error paths | Automated fixtures cover 401/403, 429, timeout, network failure, cancellation, key clearing and response filtering. With deliberately invalid test credentials, OpenRouter and both Command Code routes returned 401. Gemini returned 400, which led to a targeted model and key hint verified by a fixture. All cloud provider switches cleared the test credential. The Ollama adapter reported a real connection refusal after service shutdown. A stalled loopback response timed out after 90.003 seconds with one request. Live 403 and induced cloud timeouts or outages NOT_RUN. |
+| Panel | PASS for 24 Chromium views across 320 and 391 px, light, dark and forced colors. Zero axe violations. Lighthouse reported 100 accessibility and 100 performance for a standalone initial view. Native screen reader and whole-IDE performance tests NOT_RUN. |
+
+Live checks used synthetic sketches, a scripted host with the extension dispatcher and real provider requests. They do not establish native IDE acceptance. The local Ollama run used a cached model and a temporary runtime. Full Ollama distribution checksum verification was unavailable. No hardware was connected or flashed.
+
+### Opt-in panel regression
+
+Run `node scripts/panel-check.cjs` from the repository root with Playwright, its Chromium browser and axe-core available on the Node module path. To keep the lockfile untouched, point `NODE_PATH` at a separate tools directory containing those modules. The script bundles the extension with a simulated IDE host. It checks keyboard entry order, reduced motion, host messages, sketch reading, diagram generation, stale export prevention, width and axe findings. Screenshots and the standalone HTML go to `artifacts/panel-audit/`. For Lighthouse, serve only a copy of the generated index.html on loopback. Its no-op IDE transport measures initial rendering only.
